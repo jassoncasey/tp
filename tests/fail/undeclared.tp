@@ -1,0 +1,6 @@
+# expect: 2 6
+fun mul/2 infixl 70 "*"
+const e
+var x y z
+axiom left_id: e * x = x
+axiom a: f * x = x

@@ -1,0 +1,10 @@
+# ETP problem: Equation 4 implies Equation 12.
+# Outcome in data/etp: explicit_proof_true.
+# To work it, change the conjecture to a theorem and prove it.
+
+fun op/2 infix 50 "◇"
+var x y z w u v
+
+axiom eq4: x = x ◇ y
+
+conjecture eq12: x = x ◇ (y ◇ z)

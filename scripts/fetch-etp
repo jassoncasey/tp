@@ -1,0 +1,21 @@
+#!/bin/sh
+# Fetch Equational Theories Project data at a pinned commit.
+# usage: scripts/fetch-etp [DIR]   (default: data/etp)
+# Exit 0 on success, 1 if a download fails, 2 on usage error.
+
+set -u
+[ $# -le 1 ] || { echo "usage: scripts/fetch-etp [DIR]" >&2; exit 2; }
+repo=teorth/equational_theories
+commit=1660a75d032ff763bb551e66faa5511ebef35420
+dir=${1:-"$(dirname "$0")/../data/etp"}
+base=https://raw.githubusercontent.com/$repo/$commit
+
+mkdir -p "$dir" || exit 1
+for f in LICENSE data/README.md data/equations.txt \
+         data/2024-11-10-outcomes.json.zip data/Higman-Neumann.md \
+         data/Higman-Neumann.json data/most_wanted.md; do
+    curl -fsSL -o "$dir/$(basename "$f")" "$base/$f" \
+        || { echo "fetch-etp: cannot fetch $f" >&2; exit 1; }
+done
+printf 'source: https://github.com/%s\ncommit: %s\nlicense: %s\n' \
+    "$repo" "$commit" 'Apache-2.0 (see LICENSE)' > "$dir/SOURCE"

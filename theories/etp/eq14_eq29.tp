@@ -1,0 +1,10 @@
+# ETP problem: Equation 14 implies Equation 29.
+# Outcome in data/etp: explicit_proof_true.
+# To work it, change the conjecture to a theorem and prove it.
+
+fun op/2 infix 50 "◇"
+var x y z w u v
+
+axiom eq14: x = y ◇ (x ◇ y)
+
+conjecture eq29: x = (y ◇ x) ◇ y

@@ -1,0 +1,18 @@
+# ETP worked example: Equation 4 implies Equation 4512.
+# A magma with x = x ◇ y is associative.
+# Laws from data/etp/equations.txt (line N is Equation N).
+
+fun op/2 infix 50 "◇"
+var x y z w u v
+
+axiom eq4: x = x ◇ y
+
+theorem eq4512: x ◇ (y ◇ z) = (x ◇ y) ◇ z
+proof
+  1. x = x ◇ (y ◇ z)        by subst eq4 [y := y ◇ z]
+  2. x ◇ (y ◇ z) = x        by symm 1
+  3. x = x ◇ y              by eq4
+  4. x ◇ y = (x ◇ y) ◇ z    by subst eq4 [x := x ◇ y, y := z]
+  5. x ◇ (y ◇ z) = x ◇ y    by trans 2 3
+  6. x ◇ (y ◇ z) = (x ◇ y) ◇ z  by trans 5 4
+qed

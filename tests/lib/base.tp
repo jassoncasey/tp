@@ -1,0 +1,10 @@
+fun mul/2 infixl 70 "*"
+const e
+var x y
+axiom left_id: e * x = x
+theorem t: x = e * x
+proof
+  1. e * x = x  by left_id
+  2. x = e * x  by symm 1
+qed
+conjecture c: x * e = x

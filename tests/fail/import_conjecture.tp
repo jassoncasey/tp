@@ -1,0 +1,6 @@
+# expect: 1 5
+import "../lib/base.tp"
+theorem u: x * base.e = x
+proof
+  1. x * base.e = x  by base.c
+qed

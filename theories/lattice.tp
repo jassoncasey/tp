@@ -1,0 +1,30 @@
+# Lattice: meet and join, each associative and commutative, linked
+# by the absorption laws. Idempotence is a theorem.
+
+fun meet/2 infixl 70 "/\"
+fun join/2 infixl 60 "\/"
+var x y z
+
+axiom meet_assoc: (x /\ y) /\ z = x /\ (y /\ z)
+axiom join_assoc: (x \/ y) \/ z = x \/ (y \/ z)
+axiom meet_comm:  x /\ y = y /\ x
+axiom join_comm:  x \/ y = y \/ x
+axiom absorb_mj:  x /\ (x \/ y) = x
+axiom absorb_jm:  x \/ (x /\ y) = x
+
+theorem meet_idem: x /\ x = x
+proof
+  1. x = x                          by refl
+  2. x \/ (x /\ y) = x              by absorb_jm
+  3. x = x \/ (x /\ y)              by symm 2
+  4. x /\ x = x /\ (x \/ (x /\ y))  by cong 1 3
+  5. x /\ (x \/ (x /\ y)) = x       by subst absorb_mj [y := x /\ y]
+  6. x /\ x = x                     by trans 4 5
+qed
+
+# Problems. To work one, change it to a theorem and prove it.
+
+conjecture p1: x \/ x = x
+conjecture p2: (x /\ y) \/ x = x
+conjecture p3: x /\ (y /\ x) = x /\ y
+conjecture p4: (x \/ y) /\ (y \/ x) = x \/ y

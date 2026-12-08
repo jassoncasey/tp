@@ -1,0 +1,10 @@
+# ETP problem: Equation 9 implies Equation 51.
+# Outcome in data/etp: explicit_proof_true.
+# To work it, change the conjecture to a theorem and prove it.
+
+fun op/2 infix 50 "◇"
+var x y z w u v
+
+axiom eq9: x = x ◇ (x ◇ y)
+
+conjecture eq51: x = x ◇ (x ◇ (y ◇ z))

@@ -1,0 +1,3 @@
+# expect: 2 3
+import "../lib/a.tp"
+import "../lib/base.tp" as a

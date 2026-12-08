@@ -1,0 +1,43 @@
+# Index
+
+```
+tp                        CLI; the only code with side effects
+tinyproof/
++-- kernel.py             terms, theorems, the five rules (trusted)
++-- syntax.py             lexer, statement grouping, parser, printer
++-- check.py              statements -> kernel calls; modules
+man/tp.1                  manual (mdoc)
+theories/                 library: worked theorems + conjectures
++-- monoid.tp
++-- group.tp              one-sided group axioms
++-- group_more.tp         imports group.tp (module example)
++-- abelian.tp
++-- ring.tp
++-- lattice.tp
++-- etp/                  ETP problems, one per file
+    +-- eq4_eq4512.tp     worked: Equation 4 implies associativity
+    +-- eqA_eqB.tp        conjecture: Equation A implies Equation B
+scripts/fetch-etp         fetches data/etp at a pinned ETP commit
+data/etp/                 ETP data, not in git (see SOURCE)
++-- equations.txt         the 4694 laws; line N is Equation N
++-- 2024-11-10-outcomes.json.zip
+|                         implication matrix: outcomes[a-1][b-1]
+|                         is the status of Equation a => Equation b
++-- README.md, LICENSE    upstream documentation and license
+tests/
++-- run                   all tests; exit 0 on success
++-- test_kernel.py        unit tests: kernel and parser
++-- ok/                   files that must check (exit 0)
++-- fail/                 files that must fail; first line is
+|                         "# expect: CODE LINE"
++-- lib/                  modules imported by tests
+DESIGN.md                 goals, principles, architecture, milestones
+.claude/CLAUDE.md         instructions for Claude sessions
+```
+
+## Conventions
+
+- `.tp` files: theory sources. A problem is a `conjecture`; to work
+  it, change it to `theorem` and add a proof.
+- ETP problem files are named `eqA_eqB.tp` for Equation A implies
+  Equation B, with numbering from `data/etp/equations.txt`.

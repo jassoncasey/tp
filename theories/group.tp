@@ -1,0 +1,40 @@
+# Group, from one-sided axioms: associativity, a left identity, and
+# left inverses. The right-hand versions are theorems (see problems).
+
+fun mul/2 infixl 70 "*"
+fun inv/1
+const e
+var x y z
+
+axiom assoc:    (x * y) * z = x * (y * z)
+axiom left_id:  e * x = x
+axiom left_inv: inv(x) * x = e
+
+theorem cancel: inv(x) * (x * y) = y
+proof
+  1. (inv(x) * x) * y = inv(x) * (x * y)
+       by subst assoc [x := inv(x), y := x, z := y]
+  2. inv(x) * x = e                       by left_inv
+  3. y = y                                by refl
+  4. (inv(x) * x) * y = e * y             by cong 2 3
+  5. e * y = y                            by subst left_id [x := y]
+  6. inv(x) * (x * y) = (inv(x) * x) * y  by symm 1
+  7. inv(x) * (x * y) = e * y             by trans 6 4
+  8. inv(x) * (x * y) = y                 by trans 7 5
+qed
+
+# A theorem used as a premise: cancel instantiated at inv(x).
+theorem cancel_inv: inv(inv(x)) * (inv(x) * y) = y
+proof
+  1. inv(inv(x)) * (inv(x) * y) = y  by subst cancel [x := inv(x)]
+qed
+
+# Problems. To work one, change it to a theorem and prove it.
+# p1 is the classic one; most of the others follow from it.
+
+conjecture p1: x * inv(x) = e
+conjecture p2: x * e = x
+conjecture p3: inv(e) = e
+conjecture p4: inv(inv(x)) = x
+conjecture p5: x * (inv(x) * y) = y
+conjecture p6: inv(x * y) = inv(y) * inv(x)

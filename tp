@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""tp: check tinyproof files. The only module with side effects."""
+
+import signal
+import sys
+
+from tinyproof.check import check, reason, status
+
+USAGE = """\
+usage: tp [-h] [FILE...]
+
+Check the proofs in each FILE. With no FILE, or when FILE is -,
+read standard input. See tp(1).
+
+exit status: 0 all proofs check, 1 a proof fails,
+             2 usage, input, or syntax error"""
+
+
+def _options(argv):
+    match argv:
+        case ['-h' | '--help', *_]:
+            return 'help', None
+        case ['--', *files]:
+            return 'files', files
+        case [opt, *_] if opt.startswith('-') and opt != '-':
+            return 'error', opt
+        case files:
+            return 'files', files
+
+
+def _read(path):
+    try:
+        if path == '-':
+            return sys.stdin.read()
+        with open(path, encoding='utf-8') as f:
+            return f.read()
+    except (OSError, UnicodeDecodeError) as e:
+        return e
+
+
+def _report(name, st):
+    done = [(n, 'proved', t) for n, t in st.proved]
+    todo = [(n, 'open', t) for n, t in st.opened]
+    for line, what, thm in sorted(done + todo):
+        print(f"{name}:{line}: {what} {thm}")
+    for d in st.diags:
+        where = name if d.file == st.path else d.file
+        print(f"{where}:{d.line}:{d.col}: {d.msg}", file=sys.stderr)
+    return status(st.diags)
+
+
+def _run(path):
+    text = _read(path)
+    if isinstance(text, Exception):
+        print(f"tp: {path}: {reason(text)}", file=sys.stderr)
+        return 2
+    st = check(text, path, _read)
+    return _report('<stdin>' if path == '-' else path, st)
+
+
+def main(argv):
+    match _options(argv):
+        case 'help', _:
+            print(USAGE)
+            return 0
+        case 'error', opt:
+            print(f"tp: unknown option {opt}\n{USAGE}", file=sys.stderr)
+            return 2
+        case 'files', files:
+            return max(_run(f) for f in files or ['-'])
+
+
+if __name__ == '__main__':
+    signal.signal(signal.SIGINT, signal.SIG_DFL)
+    signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+    sys.exit(main(sys.argv[1:]))

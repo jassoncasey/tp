@@ -1,0 +1,23 @@
+# Qualified names, an alias, and a diamond (a and b both import base).
+import "../lib/a.tp"
+import "../lib/b.tp"
+import "../lib/base.tp" as m
+
+theorem u: x = m.e * x
+proof
+  1. x = m.e * x  by m.t
+qed
+
+theorem v: m.e * m.e = m.e
+proof
+  1. m.e * m.e = m.e  by a.ta
+qed
+
+conjecture w: m.e * x = x * m.e
+
+# A local mul does not collide with m.mul.
+fun mul/2
+theorem local: mul(x, x) = mul(x, x)
+proof
+  1. mul(x, x) = mul(x, x)  by refl
+qed

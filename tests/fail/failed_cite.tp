@@ -1,0 +1,14 @@
+# expect: 1 13
+fun mul/2 infixl 70 "*"
+const e
+var x y z
+axiom left_id: e * x = x
+
+theorem t: x = e
+proof
+  1. x = e  by refl
+qed
+theorem u: x = e
+proof
+  1. x = e  by t
+qed

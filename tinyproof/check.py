@@ -1,0 +1,422 @@
+"""Checker: folds a file's lines into a State.
+
+Each proof step names a rule; the checker calls that kernel rule on
+the cited premises and compares the result with the stated equation.
+The checker never makes a Theorem itself, so every theorem it
+records is rooted in the kernel. Failures are values: a step check
+returns a Theorem or a message string.
+
+An import checks the named module once, through the injected `load`
+function, and brings in its own functions, constants, and theorems,
+qualified by the module name, plus its variables and operator
+notation, unqualified. Kernel names carry the declaring module's
+path, so symbols from different modules never collide.
+"""
+
+import os
+from dataclasses import dataclass, field, replace
+from functools import reduce
+
+from . import kernel
+from .kernel import App, Eq, Refusal
+from .syntax import (IDENT, KEYWORDS, RULES, Axiom, Claim, Conjecture, Decl,
+                     Err, Fun, Import, Proof, Qed, Signature, Step, parse,
+                     show, show_eq, statements)
+
+_RESERVED = KEYWORDS | RULES
+_PREMISES = {'refl': 0, 'symm': 1, 'trans': 2, 'subst': 1, 'cite': 1}
+
+# Names in these tables resolve when called, so the handlers they
+# name may be defined further down.
+_APPLY = {
+    'refl': lambda sig, step, ths: kernel.refl(step.eq.lhs),
+    'symm': lambda sig, step, ths: kernel.symm(*ths),
+    'trans': lambda sig, step, ths: _refused(sig, kernel.trans(*ths)),
+    'cong': lambda sig, step, ths: _cong(step.eq, ths),
+    'subst': lambda sig, step, ths: _subst(step.sigma, *ths),
+    'cite': lambda sig, step, ths: ths[0],
+}
+
+_HANDLERS = {
+    Decl: lambda st, n, s: _decl(st, n, s),
+    Fun: lambda st, n, s: _fun(st, n, s),
+    Axiom: lambda st, n, s: _axiom(st, n, s),
+    Claim: lambda st, n, s: _claim(st, n, s),
+    Conjecture: lambda st, n, s: _conjecture(st, n, s),
+    Import: lambda st, n, s: _import(st, n, s),
+    Proof: lambda st, n, s: _proof(st, n, s),
+    Step: lambda st, n, s: _step(st, n, s),
+    Qed: lambda st, n, s: _qed(st, n, s),
+}
+
+
+@dataclass(frozen=True)
+class Diag:
+    file: str
+    line: int
+    col: int
+    msg: str
+    syntax: bool    # malformed input (exit 2), else failed proof (exit 1)
+
+
+@dataclass(frozen=True)
+class Goal:
+    name: str
+    eq: Eq
+    line: int
+    steps: dict = field(default_factory=dict)   # number -> Theorem
+    started: bool = False
+    failed: bool = False
+
+
+@dataclass(frozen=True)
+class Module:
+    sig: Signature
+    env: dict                                   # name -> Theorem
+
+
+@dataclass(frozen=True)
+class State:
+    path: str = '-'
+    load: object = None                         # path -> str | Exception
+    sig: Signature = field(default_factory=Signature)
+    env: dict = field(default_factory=dict)     # name -> Theorem
+    goal: Goal | None = None
+    diags: tuple = ()
+    proved: tuple = ()                          # ((line, name), ...)
+    opened: tuple = ()                          # conjectures, same shape
+    modules: dict = field(default_factory=dict)  # path -> Module | None
+    stack: tuple = ()                           # paths being checked
+
+
+def check(text: str, path: str = '-', load=None) -> State:
+    """Check text read from path; load(path) reads imported modules."""
+    stack = (os.path.normpath(path),)
+    return _check(text, State(path=path, load=load, stack=stack))
+
+
+def _check(text, st):
+    return _eof(reduce(_line, statements(text), st))
+
+
+def reason(e: Exception) -> str:
+    return getattr(e, 'strerror', None) or str(e)
+
+
+def status(diags) -> int:
+    """Exit status: 2 malformed input, 1 failed proof, 0 all checked."""
+    if any(d.syntax for d in diags):
+        return 2
+    return 1 if diags else 0
+
+
+# -- driver -----------------------------------------------------------
+
+def _line(st, item):
+    n, toks = item
+    stmt = toks if isinstance(toks, Err) else parse(st.sig, toks)
+    if isinstance(stmt, Err):
+        return _fail(st, stmt.line, stmt.col, stmt.msg, syntax=True)
+    return _statement(_interrupt(st, n, stmt), n, stmt)
+
+
+def _fail(st, n, col, msg, syntax=False):
+    goal = st.goal and replace(st.goal, failed=True)
+    diag = Diag(st.path, n, col, msg, syntax)
+    return replace(st, goal=goal, diags=st.diags + (diag,))
+
+
+def _interrupt(st, n, stmt):
+    """A declaration inside an open theorem closes it as unfinished."""
+    if st.goal is None or isinstance(stmt, (Proof, Step, Qed)):
+        return st
+    msg = f"theorem {st.goal.name}: missing qed"
+    return replace(_fail(st, n, 1, msg, syntax=True), goal=None)
+
+
+def _eof(st):
+    if st.goal is None:
+        return st
+    msg = f"theorem {st.goal.name}: missing qed"
+    return replace(_fail(st, st.goal.line, 1, msg, syntax=True), goal=None)
+
+
+def _statement(st, n, stmt):
+    return _HANDLERS[type(stmt)](st, n, stmt)
+
+
+def _decl(st, n, d):
+    if d.kind == 'var':
+        return reduce(lambda s, x: _declare_var(s, n, x), d.names, st)
+    return reduce(lambda s, x: _declare(s, n, x, 0, ()), d.names, st)
+
+
+def _fun(st, n, f):
+    return _declare(st, n, f.name, f.arity, f.fixity)
+
+
+# -- declarations -----------------------------------------------------
+
+def _bad_name(sig, name):
+    if name in _RESERVED:
+        return f"{name!r} is reserved"
+    if name in sig.vars or name in sig.funs:
+        return f"{name!r} is already declared"
+    return None
+
+
+def _taken(sym, table):
+    return f"operator {sym!r} is already declared" if sym in table else None
+
+
+def _bad_fixity(sig, arity, fixity):
+    match fixity:
+        case ():
+            return None
+        case ('prefix', _, sym):
+            return "prefix needs arity 1" if arity != 1 else _taken(
+                sym, sig.prefix)
+        case (_, _, sym):
+            return "infix needs arity 2" if arity != 2 else _taken(
+                sym, sig.infix)
+
+
+def _add_fun(sig, name, k, arity, fixity):
+    s = replace(sig, funs={**sig.funs, name: (k, arity)})
+    match fixity:
+        case ('prefix', _, sym):
+            return replace(s, prefix={**s.prefix, sym: k})
+        case (assoc, prec, sym):
+            return replace(s, infix={**s.infix, sym: (k, prec, assoc)})
+        case _:
+            return s
+
+
+def _declare(st, n, name, arity, fixity):
+    bad = _bad_name(st.sig, name) or _bad_fixity(st.sig, arity, fixity)
+    if bad:
+        return _fail(st, n, 1, bad, syntax=True)
+    k = f"{st.stack[-1]}:{name}"
+    return replace(st, sig=_add_fun(st.sig, name, k, arity, fixity))
+
+
+def _declare_var(st, n, name):
+    bad = _bad_name(st.sig, name)
+    if bad:
+        return _fail(st, n, 1, bad, syntax=True)
+    return replace(st, sig=replace(st.sig, vars=st.sig.vars | {name}))
+
+
+def _bad_theorem_name(st, name):
+    if name in _RESERVED:
+        return f"{name!r} is reserved"
+    taken = name in st.env or name in (m for _, m in st.opened)
+    return f"{name!r} is already defined" if taken else None
+
+
+def _axiom(st, n, a):
+    name, eq = a.name, a.eq
+    bad = _bad_theorem_name(st, name)
+    if bad:
+        return _fail(st, n, 1, bad, syntax=True)
+    return replace(st, env={**st.env, name: kernel.axiom(eq)})
+
+
+def _claim(st, n, c):
+    name, eq = c.name, c.eq
+    bad = _bad_theorem_name(st, name)
+    if bad:
+        failed = Goal(name, eq, n, failed=True)
+        return replace(_fail(st, n, 1, bad, syntax=True), goal=failed)
+    return replace(st, goal=Goal(name, eq, n))
+
+
+def _conjecture(st, n, c):
+    bad = _bad_theorem_name(st, c.name)
+    if bad:
+        return _fail(st, n, 1, bad, syntax=True)
+    return replace(st, opened=st.opened + ((n, c.name),))
+
+
+# -- modules ----------------------------------------------------------
+
+def _import(st, n, imp):
+    path = os.path.normpath(os.path.join(os.path.dirname(st.path), imp.path))
+    alias = imp.alias or os.path.splitext(os.path.basename(path))[0]
+    bad = _bad_alias(st, alias) or _cycle(st, path)
+    if bad:
+        return _fail(st, n, 1, bad, syntax=True)
+    mod, st = _module_at(st, n, path)
+    return st if mod is None else _use(st, n, alias, mod)
+
+
+def _bad_alias(st, alias):
+    if not IDENT.fullmatch(alias) or alias in _RESERVED:
+        return f"{alias!r} is not a module name; add 'as NAME'"
+    if any(k.startswith(alias + '.') for k in [*st.env, *st.sig.funs]):
+        return f"module {alias!r} is already imported"
+    return None
+
+
+def _cycle(st, path):
+    if path in st.stack:
+        return f"import cycle: {' -> '.join(st.stack + (path,))}"
+    return None
+
+
+def _module_at(st, n, path):
+    """The checked module at path, or None; checks it at most once."""
+    if path not in st.modules:
+        st = _check_module(st, n, path)
+    mod = st.modules[path]
+    if mod is None:
+        return None, _fail(st, n, 1, f"cannot import {path}")
+    return mod, st
+
+
+def _check_module(st, n, path):
+    text = st.load(path)
+    if isinstance(text, Exception):
+        failed = replace(st, modules={**st.modules, path: None})
+        return _fail(failed, n, 1, f"{path}: {reason(text)}", syntax=True)
+    sub = _check(text, State(path=path, load=st.load, modules=st.modules,
+                             stack=st.stack + (path,)))
+    return replace(st, modules={**sub.modules, path: _exports(sub)},
+                   diags=st.diags + sub.diags)
+
+
+def _exports(st):
+    """The module's own declarations and theorems; None if it failed."""
+    if st.diags:
+        return None
+    sig = st.sig
+    funs = {n: v for n, v in sig.funs.items() if '.' not in n}
+    own = {k for k, _ in funs.values()}
+    infix = {s: v for s, v in sig.infix.items() if v[0] in own}
+    prefix = {s: k for s, k in sig.prefix.items() if k in own}
+    env = {n: th for n, th in st.env.items() if '.' not in n}
+    return Module(Signature(sig.vars, funs, infix, prefix), env)
+
+
+def _use(st, n, alias, mod):
+    sig = _merge(st.sig, alias, mod.sig)
+    if isinstance(sig, str):
+        return _fail(st, n, 1, sig, syntax=True)
+    named = {f"{alias}.{k}": v for k, v in mod.env.items()}
+    return replace(st, sig=sig, env={**st.env, **named})
+
+
+def _merge(a, alias, b):
+    funs = {f"{alias}.{n}": v for n, v in b.funs.items()}
+    clash = _clash(a, b)
+    if clash:
+        return f"{clash!r} is declared differently in the import"
+    return Signature(a.vars | b.vars, {**a.funs, **funs},
+                     {**a.infix, **b.infix}, {**a.prefix, **b.prefix})
+
+
+def _clash(a, b):
+    """A variable or operator the two declare differently, or None."""
+    kinds = [n for n in b.vars if n in a.funs]
+    ops = [s for s in b.infix if a.infix.get(s, b.infix[s]) != b.infix[s]]
+    pre = [s for s in b.prefix if a.prefix.get(s, b.prefix[s]) != b.prefix[s]]
+    return next(iter(kinds + ops + pre), None)
+
+
+# -- proofs -----------------------------------------------------------
+
+def _proof(st, n, _):
+    if st.goal is None or st.goal.started:
+        return _fail(st, n, 1, "proof without a theorem", syntax=True)
+    return replace(st, goal=replace(st.goal, started=True))
+
+
+def _step(st, n, step):
+    g = st.goal
+    if g is None or not g.started:
+        return _fail(st, n, 1, "step outside a proof", syntax=True)
+    if g.failed:
+        return st
+    th = _check_step(st.sig, st.env, g, step)
+    if isinstance(th, str):
+        return _fail(st, step.line, step.col, f"step {step.num}: {th}")
+    return replace(st, goal=replace(g, steps={**g.steps, step.num: th}))
+
+
+def _qed(st, n, _):
+    g = st.goal
+    if g is None or not g.started:
+        return _fail(st, n, 1, "qed outside a proof", syntax=True)
+    done = replace(st, goal=None)
+    return done if g.failed else _record(done, n, g, _conclude(st.sig, g))
+
+
+def _record(st, n, g, th):
+    if isinstance(th, str):
+        return _fail(st, n, 1, f"theorem {g.name}: {th}")
+    return replace(st, env={**st.env, g.name: th},
+                   proved=st.proved + ((g.line, g.name),))
+
+
+def _conclude(sig, g):
+    last = g.steps.get(len(g.steps))
+    if last is None:
+        return "proof has no steps"
+    if last.concl != g.eq:
+        return f"proof ends with {show_eq(sig, last.concl)}"
+    return last
+
+
+# -- steps ------------------------------------------------------------
+
+def _check_step(sig, env, g, step):
+    if step.num != len(g.steps) + 1:
+        return f"expected step {len(g.steps) + 1}"
+    th = _justify(sig, env, g.steps, step)
+    if isinstance(th, str) or th.concl == step.eq:
+        return th
+    label = step.refs[0] if step.rule == 'cite' else step.rule
+    return f"{label} gives {show_eq(sig, th.concl)}"
+
+
+def _justify(sig, env, steps, step):
+    want = _PREMISES.get(step.rule)
+    if want is not None and len(step.refs) != want:
+        return f"{step.rule} takes {want} premise(s), got {len(step.refs)}"
+    ths = tuple(_lookup(env, steps, r) for r in step.refs)
+    missing = [r for r, th in zip(step.refs, ths) if th is None]
+    if missing:
+        return f"no step or proved theorem {missing[0]}"
+    return _apply_rule(sig, step, ths)
+
+
+def _lookup(env, steps, ref):
+    return steps.get(ref) if isinstance(ref, int) else env.get(ref)
+
+
+def _apply_rule(sig, step, ths):
+    if step.sigma and step.rule != 'subst':
+        return "only subst takes a substitution"
+    return _APPLY[step.rule](sig, step, ths)
+
+
+def _refused(sig, r):
+    if isinstance(r, Refusal):
+        return f"{r.msg}: {' vs '.join(show(sig, t) for t in r.terms)}"
+    return r
+
+
+def _cong(eq, ths):
+    match eq.lhs:
+        case App(fn, _):
+            return kernel.cong(fn, ths)
+        case _:
+            return "cong needs a function application on the left"
+
+
+def _subst(sigma, th):
+    names = [x for x, _ in sigma]
+    if len(set(names)) != len(names):
+        return "a variable is substituted twice"
+    return kernel.subst(th, dict(sigma))
+

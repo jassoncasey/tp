@@ -1,0 +1,133 @@
+.Dd December 8, 2026
+.Dt TP 1
+.Os
+.Sh NAME
+.Nm tp
+.Nd check equational proofs (tinyproof)
+.Sh SYNOPSIS
+.Nm
+.Op Fl h
+.Op Ar
+.Sh DESCRIPTION
+.Nm
+reads each
+.Ar file ,
+checks every proof in it, and reports each proved theorem and each
+open conjecture on standard output.
+With no
+.Ar file ,
+or when
+.Ar file
+is
+.Sq - ,
+it reads standard input.
+Diagnostics go to standard error as
+.Ql file:line:col: message .
+.Bl -tag -width Ds
+.It Fl h , Fl \-help
+Print usage and exit.
+.It Fl \-
+End of options.
+.El
+.Sh LANGUAGE
+A statement starts on a new line.
+A line indented deeper than the statement above it continues that
+statement, unless it starts with a keyword or a step number.
+.Ql #
+starts a comment.
+.Bl -tag -width Ds
+.It Ic const Ar name ...
+Declare constants.
+.It Ic var Ar name ...
+Declare variables.
+In axioms and theorems every variable is universally quantified.
+.It Ic fun Ar name Ns / Ns Ar arity Op Ar fixity
+Declare a function.
+The optional
+.Ar fixity
+adds operator syntax:
+.Ic infixl , infixr
+or
+.Ic infix
+(non-associative) followed by a precedence and a quoted symbol, or
+.Ic prefix
+and a quoted symbol.
+Operators are syntax for the function; prefix operators bind
+tighter than infix ones.
+.It Ic axiom Ar name : Ar lhs No = Ar rhs
+Admit an equation without proof.
+.It Ic conjecture Ar name : Ar lhs No = Ar rhs
+State an equation without proof.
+It is reported as open and cannot be cited.
+.It Ic import Qq Ar path Op Ic as Ar name
+Check the module at
+.Ar path ,
+relative to the importing file, and bring in its own definitions.
+Functions, constants, and theorems are qualified:
+.Ar module . Ns Ar name ,
+where
+.Ar module
+is the file name without its extension, or
+.Ar name .
+Variables and operator notation come in unqualified; an operator
+that already denotes a different function is an error.
+Definitions a module imports are not re-exported.
+Each module is checked once, and import cycles are errors.
+.It Ic theorem Ar name : Ar lhs No = Ar rhs
+State a theorem.
+A
+.Ic proof
+line, numbered steps, and a
+.Ic qed
+line follow.
+The last step must be the stated equation.
+.It Ar n . Ar lhs No = Ar rhs Ic by Ar justification
+A proof step.
+Steps are numbered from 1.
+.El
+.Sh RULES
+A premise is a step number or the name of an axiom or proved
+theorem, qualified by its module if imported.
+.Bl -tag -width "subst P [x := t, ...]"
+.It Ic refl
+t = t
+.It Ic symm Ar P
+from s = t, infer t = s
+.It Ic trans Ar P Q
+from s = t and t = u, infer s = u
+.It Ic cong Ar P1 ... Pn
+from si = ti, infer f(s1..sn) = f(t1..tn)
+.It Ic subst Ar P Bq Ar x No := Ar t , ...
+from s = t, infer the same equation with terms substituted
+simultaneously for variables
+.It Ar name
+the cited axiom or theorem itself
+.El
+.Sh EXIT STATUS
+.Bl -tag -width Ds -compact
+.It 0
+Every proof checks.
+.It 1
+A proof fails.
+.It 2
+Usage error, unreadable input, or syntax or declaration error.
+.El
+.Pp
+With several files the highest status is returned.
+.Sh EXAMPLES
+.Bd -literal
+fun mul/2 infixl 70 "*"
+const e
+var x
+
+axiom left_id: e * x = x
+
+theorem t: x = e * x
+proof
+  1. e * x = x  by left_id
+  2. x = e * x  by symm 1
+qed
+.Ed
+.Pp
+.Dl $ tp theories/group.tp
+.Dl theories/group.tp:13: proved cancel

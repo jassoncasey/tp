@@ -1,0 +1,5 @@
+import "base.tp"
+theorem ta: base.e * base.e = base.e
+proof
+  1. base.e * base.e = base.e  by subst base.left_id [x := base.e]
+qed

@@ -1,0 +1,38 @@
+# Abelian group, written additively.
+
+fun add/2 infixl 60 "+"
+fun neg/1 prefix "-"
+const zero
+var x y z
+
+axiom assoc:     (x + y) + z = x + (y + z)
+axiom comm:      x + y = y + x
+axiom right_zero: x + zero = x
+axiom right_neg: x + -x = zero
+
+theorem left_zero: zero + x = x
+proof
+  1. zero + x = x + zero  by subst comm [x := zero, y := x]
+  2. x + zero = x         by right_zero
+  3. zero + x = x         by trans 1 2
+qed
+
+theorem swap: x + (y + z) = y + (x + z)
+proof
+  1. x + (y + z) = (x + y) + z  by symm assoc
+  2. x + y = y + x              by comm
+  3. z = z                      by refl
+  4. (x + y) + z = (y + x) + z  by cong 2 3
+  5. (y + x) + z = y + (x + z)  by subst assoc [x := y, y := x]
+  6. x + (y + z) = (y + x) + z  by trans 1 4
+  7. x + (y + z) = y + (x + z)  by trans 6 5
+qed
+
+# Problems. To work one, change it to a theorem and prove it.
+
+conjecture p1: -x + x = zero
+conjecture p2: (x + y) + -y = x
+conjecture p3: -zero = zero
+conjecture p4: -(-x) = x
+conjecture p5: -(x + y) = -x + -y
+conjecture p6: (x + y) + z = (x + z) + y

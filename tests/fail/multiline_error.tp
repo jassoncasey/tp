@@ -1,0 +1,8 @@
+# expect: 1 7
+var x
+const e
+theorem t: x = e
+proof
+  1. x = e
+       by refl
+qed

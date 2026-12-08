@@ -1,0 +1,57 @@
+#!/bin/sh
+# Run all tests. Exit 0 if every test passes, 1 otherwise.
+
+cd "$(dirname "$0")/.." || exit 2
+tp=./tp
+fails=0
+
+fail() { echo "FAIL: $*"; fails=$((fails + 1)); }
+
+expect() {  # expect CODE DESCRIPTION -- COMMAND...
+    want=$1; desc=$2; shift 3
+    "$@" >/dev/null 2>&1; got=$?
+    [ "$got" = "$want" ] || fail "$desc: exit $got, want $want"
+}
+
+# Unit tests: kernel and parser.
+python3 -m unittest -q tests.test_kernel 2>&1 | tail -1 | grep -q OK \
+    || fail "unit tests (python3 -m unittest tests.test_kernel)"
+
+# Every theory file and passing test checks.
+for f in theories/*.tp theories/etp/*.tp tests/ok/*.tp; do
+    expect 0 "$f" -- "$tp" "$f"
+done
+
+# Each failing input exits with the code and line in its header,
+# written as "# expect: CODE LINE".
+for f in tests/fail/*.tp; do
+    set -- $(sed -n '1s/^# expect: //p' "$f")
+    err=$("$tp" "$f" 2>&1 >/dev/null); got=$?
+    [ "$got" = "$1" ] || fail "$f: exit $got, want $1"
+    echo "$err" | grep -q "^$f:$2:" || fail "$f: no diagnostic on line $2"
+done
+
+# All 4694 ETP laws parse as axioms.
+[ -f data/etp/equations.txt ] || fail "no ETP data; run scripts/fetch-etp"
+{ printf 'fun op/2 infix 50 "◇"\nvar x y z w u v\n'
+  awk '{print "axiom eq" NR ": " $0}' data/etp/equations.txt
+} | "$tp" >/dev/null 2>&1 || fail "ETP equations do not parse"
+
+# Command line.
+expect 0 "-h" -- "$tp" -h
+expect 0 "--help" -- "$tp" --help
+expect 2 "unknown option" -- "$tp" -z
+expect 2 "missing file" -- "$tp" tests/no-such-file.tp
+expect 0 "-- ends options" -- "$tp" -- theories/monoid.tp
+"$tp" -h | grep -q '^usage: tp' || fail "-h prints usage to stdout"
+"$tp" - < theories/group.tp | grep -q '^<stdin>:13: proved cancel$' \
+    || fail "stdin via -"
+"$tp" < theories/group.tp >/dev/null || fail "stdin by default"
+"$tp" theories/group.tp | grep -q '^theories/group.tp:[0-9]*: open p1$' \
+    || fail "conjectures reported as open"
+expect 1 "worst status wins" -- \
+    "$tp" theories/monoid.tp tests/fail/bad_refl.tp
+
+[ "$fails" = 0 ] && echo "all tests passed" && exit 0
+echo "$fails failure(s)"
+exit 1

@@ -1,0 +1,51 @@
+# tp (tinyproof)
+
+A small proof assistant for learning how proof assistants work.
+Equational logic over constants, variables, and functions; five
+rules (refl, symm, trans, cong, subst); user-defined axioms and
+checked theorems; modules with qualified names.
+
+## Use
+
+```
+./tp FILE...            check files; no FILE or - reads stdin
+./tp -h                 usage
+man ./man/tp.1          manual
+scripts/fetch-etp       fetch ETP data into data/etp (pinned commit)
+tests/run               test suite (needs the ETP data)
+```
+
+Exit status: 0 all proofs check, 1 a proof fails, 2 usage, input, or
+syntax error. Requires Python 3.10 or later; no dependencies.
+
+## Example
+
+```
+fun mul/2 infixl 70 "*"
+const e
+var x
+
+axiom left_id: e * x = x
+
+theorem t: x = e * x
+proof
+  1. e * x = x  by left_id
+  2. x = e * x  by symm 1
+qed
+```
+
+```
+$ ./tp t.tp
+t.tp:7: proved t
+```
+
+## More
+
+- `DESIGN.md`: goals, principles, architecture, milestones.
+- `INDEX.md`: every file and directory.
+- `theories/`: algebra library and problems; `theories/etp/`:
+  problems from the Equational Theories Project.
+
+## License
+
+Apache-2.0 (`LICENSE`).

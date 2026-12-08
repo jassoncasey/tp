@@ -1,0 +1,44 @@
+# Ring with identity: an abelian group under +, a monoid under *,
+# and * distributes over + on both sides.
+#
+# Fields are not here. The field axiom x * inv(x) = one holds only
+# for x other than zero, which needs hypotheses (a later milestone).
+
+fun add/2 infixl 60 "+"
+fun mul/2 infixl 70 "*"
+fun neg/1 prefix "-"
+const zero one
+var x y z w
+
+axiom add_assoc:  (x + y) + z = x + (y + z)
+axiom add_comm:   x + y = y + x
+axiom add_zero:   x + zero = x
+axiom add_neg:    x + -x = zero
+axiom mul_assoc:  (x * y) * z = x * (y * z)
+axiom mul_one_l:  one * x = x
+axiom mul_one_r:  x * one = x
+axiom distrib_l:  x * (y + z) = x * y + x * z
+axiom distrib_r:  (x + y) * z = x * z + y * z
+
+theorem foil: (x + y) * (z + w) = (x * z + x * w) + (y * z + y * w)
+proof
+  1. (x + y) * (z + w) = x * (z + w) + y * (z + w)
+       by subst distrib_r [z := z + w]
+  2. x * (z + w) = x * z + x * w
+       by subst distrib_l [y := z, z := w]
+  3. y * (z + w) = y * z + y * w
+       by subst distrib_l [x := y, y := z, z := w]
+  4. x * (z + w) + y * (z + w) = (x * z + x * w) + (y * z + y * w)
+       by cong 2 3
+  5. (x + y) * (z + w) = (x * z + x * w) + (y * z + y * w)
+       by trans 1 4
+qed
+
+# Problems. To work one, change it to a theorem and prove it.
+# p1 is long in the five rules alone.
+
+conjecture p1: x * zero = zero
+conjecture p2: zero * x = zero
+conjecture p3: x * -y = -(x * y)
+conjecture p4: -x * -y = x * y
+conjecture p5: (x + one) * (x + one) = ((x * x + x) + x) + one

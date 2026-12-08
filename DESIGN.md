@@ -1,0 +1,58 @@
+# tinyproof (tp)
+
+A small proof assistant for learning how proof assistants work.
+
+## Goals
+
+- Teach the basics of a proof assistant: a small trusted kernel,
+  user-defined axioms, and checked proofs of theorems.
+- Build a library of elementary theorems from minimal axiom sets.
+- Work problems from the Equational Theories Project (ETP),
+  arXiv 2512.07087; data fetched by `scripts/fetch-etp` into
+  `data/etp/` at a pinned commit.
+
+## Principles
+
+- Minimal. The smallest design that does the job.
+- Functional. Immutable data, pure functions, errors as values;
+  side effects only in the CLI (`tp`).
+- Unix utility. Files or stdin in, results to stdout, diagnostics to
+  stderr as `file:line:col: message`, documented exit codes, usage
+  string, man page (`man/tp.1`).
+
+## Architecture
+
+```
+tp                   CLI: arguments, I/O, exit status
+tinyproof/
++-- syntax.py        text -> statements; printer
++-- check.py         statements -> kernel calls; diagnostics
++-- kernel.py        terms, theorems, rules (trusted)
+```
+
+- LCF-style kernel. A `Theorem` is made only by kernel rules.
+  Proofs, and later tactics, call the kernel; every theorem, however
+  many other theorems it builds on, is rooted in the kernel.
+- A theorem is a sequent `hyps |- formula`; `hyps` is empty until
+  hypotheses arrive.
+- Operators are syntax for functions; the kernel sees only
+  applications.
+- Kernel names carry the declaring module's path (`path:name`), so
+  symbols from different modules never collide.
+
+## Milestones
+
+1. Equational logic: constants, variables, functions; refl, symm,
+   trans, cong, subst; axioms and theorems; file and stdin input.
+   Done.
+2. Modules: `import "path" [as name]`. Functions, constants, and
+   theorems are qualified by module (`g.inv`, `g.cancel`) and not
+   re-exported; variables and operator notation come in unqualified.
+   `conjecture` for stated problems. Multi-line statements by
+   indentation. Done.
+3. Hypotheses and implication.
+4. Connectives: and, or, not.
+5. Quantification.
+6. Induction.
+7. Tactics.
+8. Interactive mode, with a simple way to exit.

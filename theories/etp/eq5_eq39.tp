@@ -1,0 +1,10 @@
+# ETP problem: Equation 5 implies Equation 39.
+# Outcome in data/etp: explicit_proof_true.
+# To work it, change the conjecture to a theorem and prove it.
+
+fun op/2 infix 50 "◇"
+var x y z w u v
+
+axiom eq5: x = y ◇ x
+
+conjecture eq39: x ◇ x = y ◇ x

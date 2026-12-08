@@ -1,0 +1,3 @@
+# expect: 2 3
+fun f/2 infixl 70 "*"
+import "../lib/base.tp"

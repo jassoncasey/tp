@@ -1,0 +1,16 @@
+# Theorems built on group.tp. Imported definitions are qualified by
+# the module name, here the alias g: g.inv is inv from group.tp.
+
+import "group.tp" as g
+
+theorem cancel_inv2:
+    g.inv(g.inv(g.inv(x))) * (g.inv(g.inv(x)) * y) = y
+proof
+  1. g.inv(g.inv(g.inv(x))) * (g.inv(g.inv(x)) * y) = y
+       by subst g.cancel_inv [x := g.inv(x)]
+qed
+
+theorem cancel_e: g.inv(g.e) * (g.e * y) = y
+proof
+  1. g.inv(g.e) * (g.e * y) = y  by subst g.cancel [x := g.e]
+qed
