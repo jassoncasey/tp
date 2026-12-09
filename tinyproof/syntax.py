@@ -4,7 +4,9 @@ A parser is a function (toks, i) -> (value, i) | Err. Parsers are
 built from smaller parsers with the combinators below.
 
 A statement starts on a line that is not indented deeper than the
-statement before it, or that starts with a keyword or a step number.
+statement before it, or that starts with a keyword or a step number
+(a number and a '.'). A constant may be named by a numeral, which
+has no built-in meaning.
 Any other line continues the statement above it.
 
 A Signature maps the names a file can write to the kernel's names.
@@ -156,7 +158,8 @@ def _starts(toks):
     """True if toks begin a statement: a keyword or a step number."""
     if isinstance(toks, Err):
         return True
-    return toks[0].kind == 'int' or toks[0].text in _STARTERS
+    step = toks[0].kind == 'int' and _is(toks, 1, '.')
+    return step or toks[0].text in _STARTERS
 
 
 def _extend(group, toks):
@@ -264,7 +267,9 @@ def _p(text):
 
 
 _ident = _map(_tok('id', what='name'), lambda t: t.text)
-_qualified = _map(_sep1(_ident, _p('.')), '.'.join)
+_numeral = _map(_tok('int', what='numeral'), lambda t: t.text)
+_part = _alt(_ident, _numeral)
+_qualified = _map(_sep1(_part, _p('.')), '.'.join)
 _int = _map(_tok('int', what='number'), lambda t: int(t.text))
 
 
@@ -291,7 +296,7 @@ def _atom_at(sig, t):
             return _map(_seq(_p('('), term(sig), _p(')')), lambda v: v[1])
         case 'op', s if s in sig.prefix:
             return _prefix_term(sig, sig.prefix[s])
-        case 'id', w if w not in KEYWORDS:
+        case ('id' | 'int'), w if w not in KEYWORDS:
             return _named_term(sig, t)
         case _:
             return _fail(t, f"expected term, found {_desc(t)}")
@@ -388,7 +393,7 @@ def _statements(sig):
             'import': _import}
 
 
-_const = _map(_seq(_kw('const'), _many1(_ident)), lambda v: Const(v[1]))
+_const = _map(_seq(_kw('const'), _many1(_part)), lambda v: Const(v[1]))
 
 
 def _named(sig, word, cls):

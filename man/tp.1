@@ -32,12 +32,16 @@ End of options.
 .Sh LANGUAGE
 A statement starts on a new line.
 A line indented deeper than the statement above it continues that
-statement, unless it starts with a keyword or a step number.
+statement, unless it starts with a keyword or a step number
+.Pq a number and a Ql \&. .
 .Ql #
 starts a comment.
 .Bl -tag -width Ds
 .It Ic const Ar name ...
 Declare constants.
+A name may be a numeral, as in
+.Ql const 0 1 ;
+numerals have no built-in meaning.
 .It Ic fun Ar name Ns / Ns Ar arity Op Ar fixity
 Declare a function.
 The optional

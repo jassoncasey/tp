@@ -1,0 +1,17 @@
+# Numerals name constants; they have no built-in meaning. A line
+# starting with a numeral continues the statement above it.
+import "../lib/nat.tp" as n hiding "+"
+fun add/2 infixl 60 "+"
+const 0 1 2
+axiom one_one: 1 + 1 = 2
+
+theorem t: 2 =
+    1 + 1
+proof
+  1. 2 = 1 + 1  by symm one_one
+qed
+
+theorem u: n.add(n.1, n.0) = n.1
+proof
+  1. n.add(n.1, n.0) = n.1  by subst n.add_zero [x := n.1]
+qed
