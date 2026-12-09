@@ -33,8 +33,8 @@ done
 
 # All 4694 ETP laws parse as axioms.
 [ -f data/etp/equations.txt ] || fail "no ETP data; run scripts/fetch-etp"
-{ printf 'fun op/2 infix 50 "◇"\nvar x y z w u v\n'
-  awk '{print "axiom eq" NR ": " $0}' data/etp/equations.txt
+{ printf 'fun op/2 infix 50 "◇"\n'
+  awk '{print "axiom eq" NR " (x y z w u v): " $0}' data/etp/equations.txt
 } | "$tp" >/dev/null 2>&1 || fail "ETP equations do not parse"
 
 # Command line.
@@ -44,7 +44,7 @@ expect 2 "unknown option" -- "$tp" -z
 expect 2 "missing file" -- "$tp" tests/no-such-file.tp
 expect 0 "-- ends options" -- "$tp" -- theories/monoid.tp
 "$tp" -h | grep -q '^usage: tp' || fail "-h prints usage to stdout"
-"$tp" - < theories/group.tp | grep -q '^<stdin>:13: proved cancel$' \
+"$tp" - < theories/group.tp | grep -q '^<stdin>:12: proved cancel$' \
     || fail "stdin via -"
 "$tp" < theories/group.tp >/dev/null || fail "stdin by default"
 "$tp" theories/group.tp | grep -q '^theories/group.tp:[0-9]*: open p1$' \

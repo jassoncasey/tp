@@ -1,10 +1,9 @@
-# expect: 1 9
+# expect: 1 8
 fun mul/2 infixl 70 "*"
 const e
-var x y z
-axiom left_id: e * x = x
+axiom left_id (x): e * x = x
 
-theorem t: x = x
+theorem t (x): x = x
 proof
   1. x = x  by symm
 qed

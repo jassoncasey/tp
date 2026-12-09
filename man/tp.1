@@ -38,9 +38,6 @@ starts a comment.
 .Bl -tag -width Ds
 .It Ic const Ar name ...
 Declare constants.
-.It Ic var Ar name ...
-Declare variables.
-In axioms and theorems every variable is universally quantified.
 .It Ic fun Ar name Ns / Ns Ar arity Op Ar fixity
 Declare a function.
 The optional
@@ -54,12 +51,19 @@ or
 and a quoted symbol.
 Operators are syntax for the function; prefix operators bind
 tighter than infix ones.
-.It Ic axiom Ar name : Ar lhs No = Ar rhs
+.It Ic axiom Ar name Oo Po Ar var ... Pc Oc : Ar lhs No = Ar rhs
 Admit an equation without proof.
-.It Ic conjecture Ar name : Ar lhs No = Ar rhs
+The parenthesized names are its variables, universally quantified
+and in scope only in this statement.
+The same binders are written on
+.Ic conjecture
+and
+.Ic theorem ,
+whose variables are also in scope in its proof.
+.It Ic conjecture Ar name Oo Po Ar var ... Pc Oc : Ar lhs No = Ar rhs
 State an equation without proof.
 It is reported as open and cannot be cited.
-.It Ic import Qq Ar path Op Ic as Ar name
+.It Ic import Qo Ar path Qc Oo Ic as Ar name Oc Oo Ic hiding Qo Ar sym Qc ... Oc
 Check the module at
 .Ar path ,
 relative to the importing file, and bring in its own definitions.
@@ -69,11 +73,14 @@ where
 .Ar module
 is the file name without its extension, or
 .Ar name .
-Variables and operator notation come in unqualified; an operator
-that already denotes a different function is an error.
+Operator notation comes in unqualified, except the symbols listed
+after
+.Ic hiding ;
+an operator that already denotes a different function is an error.
+Variables are never imported.
 Definitions a module imports are not re-exported.
 Each module is checked once, and import cycles are errors.
-.It Ic theorem Ar name : Ar lhs No = Ar rhs
+.It Ic theorem Ar name Oo Po Ar var ... Pc Oc : Ar lhs No = Ar rhs
 State a theorem.
 A
 .Ic proof
@@ -99,7 +106,9 @@ from s = t and t = u, infer s = u
 from si = ti, infer f(s1..sn) = f(t1..tn)
 .It Ic subst Ar P Bq Ar x No := Ar t , ...
 from s = t, infer the same equation with terms substituted
-simultaneously for variables
+simultaneously for variables of
+.Ar P
+.Pq its binders, not those in scope
 .It Ar name
 the cited axiom or theorem itself
 .El
@@ -118,11 +127,10 @@ With several files the highest status is returned.
 .Bd -literal
 fun mul/2 infixl 70 "*"
 const e
-var x
 
-axiom left_id: e * x = x
+axiom left_id (x): e * x = x
 
-theorem t: x = e * x
+theorem t (x): x = e * x
 proof
   1. e * x = x  by left_id
   2. x = e * x  by symm 1
@@ -130,4 +138,4 @@ qed
 .Ed
 .Pp
 .Dl $ tp theories/group.tp
-.Dl theories/group.tp:13: proved cancel
+.Dl theories/group.tp:12: proved cancel

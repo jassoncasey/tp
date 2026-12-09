@@ -23,11 +23,10 @@ syntax error. Requires Python 3.10 or later; no dependencies.
 ```
 fun mul/2 infixl 70 "*"
 const e
-var x
 
-axiom left_id: e * x = x
+axiom left_id (x): e * x = x
 
-theorem t: x = e * x
+theorem t (x): x = e * x
 proof
   1. e * x = x  by left_id
   2. x = e * x  by symm 1
@@ -36,7 +35,7 @@ qed
 
 ```
 $ ./tp t.tp
-t.tp:7: proved t
+t.tp:5: proved t
 ```
 
 ## More

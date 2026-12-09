@@ -3,21 +3,20 @@
 fun add/2 infixl 60 "+"
 fun neg/1 prefix "-"
 const zero
-var x y z
 
-axiom assoc:     (x + y) + z = x + (y + z)
-axiom comm:      x + y = y + x
-axiom right_zero: x + zero = x
-axiom right_neg: x + -x = zero
+axiom assoc (x y z):  (x + y) + z = x + (y + z)
+axiom comm (x y):     x + y = y + x
+axiom right_zero (x): x + zero = x
+axiom right_neg (x):  x + -x = zero
 
-theorem left_zero: zero + x = x
+theorem left_zero (x): zero + x = x
 proof
   1. zero + x = x + zero  by subst comm [x := zero, y := x]
   2. x + zero = x         by right_zero
   3. zero + x = x         by trans 1 2
 qed
 
-theorem swap: x + (y + z) = y + (x + z)
+theorem swap (x y z): x + (y + z) = y + (x + z)
 proof
   1. x + (y + z) = (x + y) + z  by symm assoc
   2. x + y = y + x              by comm
@@ -30,9 +29,9 @@ qed
 
 # Problems. To work one, change it to a theorem and prove it.
 
-conjecture p1: -x + x = zero
-conjecture p2: (x + y) + -y = x
+conjecture p1 (x): -x + x = zero
+conjecture p2 (x y): (x + y) + -y = x
 conjecture p3: -zero = zero
-conjecture p4: -(-x) = x
-conjecture p5: -(x + y) = -x + -y
-conjecture p6: (x + y) + z = (x + z) + y
+conjecture p4 (x): -(-x) = x
+conjecture p5 (x y): -(x + y) = -x + -y
+conjecture p6 (x y z): (x + y) + z = (x + z) + y

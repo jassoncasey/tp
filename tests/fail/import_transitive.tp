@@ -1,6 +1,6 @@
 # expect: 1 5
 import "../lib/a.tp"
-theorem u: x = x
+theorem u (x): x = x
 proof
   1. x = x  by base.t
 qed

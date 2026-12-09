@@ -1,7 +1,6 @@
-# expect: 1 7
-var x
+# expect: 1 6
 const e
-theorem t: x = e
+theorem t (x): x = e
 proof
   1. x = e
        by refl

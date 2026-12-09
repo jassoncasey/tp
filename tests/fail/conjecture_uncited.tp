@@ -1,7 +1,6 @@
-# expect: 1 6
-var x
-conjecture c: x = x
-theorem t: x = x
+# expect: 1 5
+conjecture c (x): x = x
+theorem t (x): x = x
 proof
   1. x = x  by c
 qed

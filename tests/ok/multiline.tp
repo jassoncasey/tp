@@ -2,13 +2,12 @@
 # a step number, continues the statement.
 fun mul/2 infixl 70 "*"
 const e
-var x y z
 
-axiom assoc:
+axiom assoc (x y z):
     (x * y) * z
       = x * (y * z)
 
-theorem t: ((x * y) * z) * e
+theorem t (x y z): ((x * y) * z) * e
            = x * (y * (z * e))
 proof
   1. ((x * y) * z) * e = (x * y) * (z * e)

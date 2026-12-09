@@ -1,0 +1,10 @@
+# Each statement binds its own variables. A citation substitutes for
+# the cited statement's variables, here x and y of comm, which need
+# not be in scope.
+fun mul/2 infixl 70 "*"
+axiom comm (x y): x * y = y * x
+
+theorem t (a b): a * b = b * a
+proof
+  1. a * b = b * a  by subst comm [x := a, y := b]
+qed

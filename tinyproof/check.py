@@ -8,9 +8,10 @@ returns a Theorem or a message string.
 
 An import checks the named module once, through the injected `load`
 function, and brings in its own functions, constants, and theorems,
-qualified by the module name, plus its variables and operator
-notation, unqualified. Kernel names carry the declaring module's
-path, so symbols from different modules never collide.
+qualified by the module name, plus its operator notation, except the
+symbols the import hides. Kernel names carry the declaring module's
+path, so symbols from different modules never collide. Variables are
+bound by each statement, so they are never imported.
 """
 
 import os
@@ -19,9 +20,9 @@ from functools import reduce
 
 from . import kernel
 from .kernel import App, Eq, Refusal
-from .syntax import (IDENT, KEYWORDS, RULES, Axiom, Claim, Conjecture, Decl,
-                     Err, Fun, Import, Proof, Qed, Signature, Step, parse,
-                     show, show_eq, statements)
+from .syntax import (IDENT, KEYWORDS, RULES, Axiom, Claim, Conjecture,
+                     Const, Err, Fun, Import, Proof, Qed, Signature, Step,
+                     parse, scope, show, show_eq, statements)
 
 _RESERVED = KEYWORDS | RULES
 _PREMISES = {'refl': 0, 'symm': 1, 'trans': 2, 'subst': 1, 'cite': 1}
@@ -38,7 +39,7 @@ _APPLY = {
 }
 
 _HANDLERS = {
-    Decl: lambda st, n, s: _decl(st, n, s),
+    Const: lambda st, n, s: _const(st, n, s),
     Fun: lambda st, n, s: _fun(st, n, s),
     Axiom: lambda st, n, s: _axiom(st, n, s),
     Claim: lambda st, n, s: _claim(st, n, s),
@@ -62,6 +63,7 @@ class Diag:
 @dataclass(frozen=True)
 class Goal:
     name: str
+    vars: tuple
     eq: Eq
     line: int
     steps: dict = field(default_factory=dict)   # number -> Theorem
@@ -114,10 +116,15 @@ def status(diags) -> int:
 
 def _line(st, item):
     n, toks = item
-    stmt = toks if isinstance(toks, Err) else parse(st.sig, toks)
+    stmt = toks if isinstance(toks, Err) else parse(_scope(st), toks)
     if isinstance(stmt, Err):
         return _fail(st, stmt.line, stmt.col, stmt.msg, syntax=True)
     return _statement(_interrupt(st, n, stmt), n, stmt)
+
+
+def _scope(st):
+    """The signature a line parses in: the open theorem's variables."""
+    return scope(st.sig, st.goal.vars if st.goal else ())
 
 
 def _fail(st, n, col, msg, syntax=False):
@@ -145,10 +152,8 @@ def _statement(st, n, stmt):
     return _HANDLERS[type(stmt)](st, n, stmt)
 
 
-def _decl(st, n, d):
-    if d.kind == 'var':
-        return reduce(lambda s, x: _declare_var(s, n, x), d.names, st)
-    return reduce(lambda s, x: _declare(s, n, x, 0, ()), d.names, st)
+def _const(st, n, c):
+    return reduce(lambda s, x: _declare(s, n, x, 0, ()), c.names, st)
 
 
 def _fun(st, n, f):
@@ -160,7 +165,7 @@ def _fun(st, n, f):
 def _bad_name(sig, name):
     if name in _RESERVED:
         return f"{name!r} is reserved"
-    if name in sig.vars or name in sig.funs:
+    if name in sig.funs:
         return f"{name!r} is already declared"
     return None
 
@@ -200,11 +205,11 @@ def _declare(st, n, name, arity, fixity):
     return replace(st, sig=_add_fun(st.sig, name, k, arity, fixity))
 
 
-def _declare_var(st, n, name):
-    bad = _bad_name(st.sig, name)
-    if bad:
-        return _fail(st, n, 1, bad, syntax=True)
-    return replace(st, sig=replace(st.sig, vars=st.sig.vars | {name}))
+def _bad_binders(sig, names):
+    dup = [x for i, x in enumerate(names) if x in names[:i]]
+    if dup:
+        return f"variable {dup[0]!r} is listed twice"
+    return next(filter(None, (_bad_name(sig, x) for x in names)), None)
 
 
 def _bad_theorem_name(st, name):
@@ -214,25 +219,27 @@ def _bad_theorem_name(st, name):
     return f"{name!r} is already defined" if taken else None
 
 
+def _bad_statement(st, s):
+    return _bad_theorem_name(st, s.name) or _bad_binders(st.sig, s.vars)
+
+
 def _axiom(st, n, a):
-    name, eq = a.name, a.eq
-    bad = _bad_theorem_name(st, name)
+    bad = _bad_statement(st, a)
     if bad:
         return _fail(st, n, 1, bad, syntax=True)
-    return replace(st, env={**st.env, name: kernel.axiom(eq)})
+    return replace(st, env={**st.env, a.name: kernel.axiom(a.eq)})
 
 
 def _claim(st, n, c):
-    name, eq = c.name, c.eq
-    bad = _bad_theorem_name(st, name)
+    bad = _bad_statement(st, c)
+    goal = Goal(c.name, c.vars, c.eq, n, failed=bool(bad))
     if bad:
-        failed = Goal(name, eq, n, failed=True)
-        return replace(_fail(st, n, 1, bad, syntax=True), goal=failed)
-    return replace(st, goal=Goal(name, eq, n))
+        return replace(_fail(st, n, 1, bad, syntax=True), goal=goal)
+    return replace(st, goal=goal)
 
 
 def _conjecture(st, n, c):
-    bad = _bad_theorem_name(st, c.name)
+    bad = _bad_statement(st, c)
     if bad:
         return _fail(st, n, 1, bad, syntax=True)
     return replace(st, opened=st.opened + ((n, c.name),))
@@ -247,7 +254,7 @@ def _import(st, n, imp):
     if bad:
         return _fail(st, n, 1, bad, syntax=True)
     mod, st = _module_at(st, n, path)
-    return st if mod is None else _use(st, n, alias, mod)
+    return st if mod is None else _use(st, n, alias, _hide(mod, imp.hiding))
 
 
 def _bad_alias(st, alias):
@@ -295,11 +302,22 @@ def _exports(st):
     infix = {s: v for s, v in sig.infix.items() if v[0] in own}
     prefix = {s: k for s, k in sig.prefix.items() if k in own}
     env = {n: th for n, th in st.env.items() if '.' not in n}
-    return Module(Signature(sig.vars, funs, infix, prefix), env)
+    return Module(Signature(frozenset(), funs, infix, prefix), env)
+
+
+def _hide(mod, syms):
+    """mod without the notation syms, or a message naming one it lacks."""
+    sig = mod.sig
+    missing = [s for s in syms if s not in sig.infix and s not in sig.prefix]
+    if missing:
+        return f"the module has no operator {missing[0]!r}"
+    keep = lambda table: {s: v for s, v in table.items() if s not in syms}
+    return Module(replace(sig, infix=keep(sig.infix),
+                          prefix=keep(sig.prefix)), mod.env)
 
 
 def _use(st, n, alias, mod):
-    sig = _merge(st.sig, alias, mod.sig)
+    sig = mod if isinstance(mod, str) else _merge(st.sig, alias, mod.sig)
     if isinstance(sig, str):
         return _fail(st, n, 1, sig, syntax=True)
     named = {f"{alias}.{k}": v for k, v in mod.env.items()}
@@ -311,16 +329,15 @@ def _merge(a, alias, b):
     clash = _clash(a, b)
     if clash:
         return f"{clash!r} is declared differently in the import"
-    return Signature(a.vars | b.vars, {**a.funs, **funs},
+    return Signature(a.vars, {**a.funs, **funs},
                      {**a.infix, **b.infix}, {**a.prefix, **b.prefix})
 
 
 def _clash(a, b):
-    """A variable or operator the two declare differently, or None."""
-    kinds = [n for n in b.vars if n in a.funs]
+    """An operator the two declare differently, or None."""
     ops = [s for s in b.infix if a.infix.get(s, b.infix[s]) != b.infix[s]]
     pre = [s for s in b.prefix if a.prefix.get(s, b.prefix[s]) != b.prefix[s]]
-    return next(iter(kinds + ops + pre), None)
+    return next(iter(ops + pre), None)
 
 
 # -- proofs -----------------------------------------------------------

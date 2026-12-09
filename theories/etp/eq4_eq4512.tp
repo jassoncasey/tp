@@ -3,11 +3,10 @@
 # Laws from data/etp/equations.txt (line N is Equation N).
 
 fun op/2 infix 50 "◇"
-var x y z w u v
 
-axiom eq4: x = x ◇ y
+axiom eq4 (x y): x = x ◇ y
 
-theorem eq4512: x ◇ (y ◇ z) = (x ◇ y) ◇ z
+theorem eq4512 (x y z): x ◇ (y ◇ z) = (x ◇ y) ◇ z
 proof
   1. x = x ◇ (y ◇ z)        by subst eq4 [y := y ◇ z]
   2. x ◇ (y ◇ z) = x        by symm 1

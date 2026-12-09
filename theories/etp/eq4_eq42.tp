@@ -3,8 +3,7 @@
 # To work it, change the conjecture to a theorem and prove it.
 
 fun op/2 infix 50 "◇"
-var x y z w u v
 
-axiom eq4: x = x ◇ y
+axiom eq4 (x y): x = x ◇ y
 
-conjecture eq42: x ◇ y = x ◇ z
+conjecture eq42 (x y z): x ◇ y = x ◇ z

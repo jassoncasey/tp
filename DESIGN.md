@@ -47,9 +47,14 @@ tinyproof/
    Done.
 2. Modules: `import "path" [as name]`. Functions, constants, and
    theorems are qualified by module (`g.inv`, `g.cancel`) and not
-   re-exported; variables and operator notation come in unqualified.
-   `conjecture` for stated problems. Multi-line statements by
-   indentation. Done.
+   re-exported; operator notation comes in unqualified unless hidden
+   (`hiding "*"`). `conjecture` for stated problems. Multi-line
+   statements by indentation. Done.
+2a. Binders: each statement lists its variables,
+   `theorem cancel (x y): ...`; no file-level `var`. A substitution
+   names the cited statement's variables, so variables are never
+   imported. The binder list becomes `forall` with quantification.
+   Done.
 3. Hypotheses and implication.
 4. Connectives: and, or, not.
 5. Quantification.

@@ -9,20 +9,23 @@ Any other line continues the statement above it.
 
 A Signature maps the names a file can write to the kernel's names.
 A kernel name is "path:name", so symbols from different modules
-never collide; the printer maps kernel names back.
+never collide; the printer maps kernel names back. Variables are
+bound by the statement that lists them, as in `axiom a (x y): ...`,
+and are in scope in that statement and its proof.
 """
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import reduce
 
 from .kernel import App, Eq, Var
 
-KEYWORDS = frozenset({'const', 'var', 'fun', 'axiom', 'theorem', 'proof',
-                      'qed', 'by', 'infix', 'infixl', 'infixr', 'prefix',
-                      'conjecture', 'import', 'as'})
+KEYWORDS = frozenset({'const', 'fun', 'axiom', 'theorem', 'proof', 'qed',
+                      'by', 'infix', 'infixl', 'infixr', 'prefix',
+                      'conjecture', 'import', 'as', 'hiding'})
 RULES = frozenset({'refl', 'symm', 'trans', 'cong', 'subst'})
-_STARTERS = KEYWORDS - {'by', 'as', 'infix', 'infixl', 'infixr', 'prefix'}
+_STARTERS = KEYWORDS - {'by', 'as', 'hiding', 'infix', 'infixl', 'infixr',
+                        'prefix'}
 
 _TOKEN = re.compile(r'''
     (?P<ws>\s+) | (?P<comment>\#.*)
@@ -51,7 +54,7 @@ class Tok:
 
 @dataclass(frozen=True)
 class Signature:
-    vars: frozenset = frozenset()
+    vars: frozenset = frozenset()               # variables in scope
     funs: dict = field(default_factory=dict)    # name -> (kernel, arity)
     infix: dict = field(default_factory=dict)   # sym -> (kernel, prec, assoc)
     prefix: dict = field(default_factory=dict)  # sym -> kernel
@@ -60,8 +63,7 @@ class Signature:
 # -- statements -------------------------------------------------------
 
 @dataclass(frozen=True)
-class Decl:
-    kind: str           # 'const' or 'var'
+class Const:
     names: tuple
 
 
@@ -75,18 +77,21 @@ class Fun:
 @dataclass(frozen=True)
 class Axiom:
     name: str
+    vars: tuple         # binders
     eq: Eq
 
 
 @dataclass(frozen=True)
 class Claim:
     name: str
+    vars: tuple         # binders
     eq: Eq
 
 
 @dataclass(frozen=True)
 class Conjecture:
     name: str
+    vars: tuple         # binders
     eq: Eq
 
 
@@ -94,6 +99,7 @@ class Conjecture:
 class Import:
     path: str
     alias: str | None
+    hiding: tuple       # operator symbols left behind
 
 
 @dataclass(frozen=True)
@@ -378,17 +384,29 @@ def _statements(sig):
               ('conjecture', Conjecture))}
     bare = {w: _map(_kw(w), lambda _, c=c: c()) for w, c in
             (('proof', Proof), ('qed', Qed))}
-    decls = {'const': _decl('const'), 'var': _decl('var')}
-    return {**decls, **named, **bare, 'fun': _fun, 'import': _import}
+    return {**named, **bare, 'const': _const, 'fun': _fun,
+            'import': _import}
 
 
-def _decl(word):
-    return _map(_seq(_kw(word), _many1(_ident)), lambda v: Decl(word, v[1]))
+_const = _map(_seq(_kw('const'), _many1(_ident)), lambda v: Const(v[1]))
 
 
 def _named(sig, word, cls):
-    return _map(_seq(_kw(word), _ident, _p(':'), equation(sig)),
-                lambda v: cls(v[1], v[3]))
+    head = _seq(_kw(word), _ident, _binders, _p(':'))
+    return lambda toks, i: _bind(head(toks, i), lambda v, j: _map(
+        equation(scope(sig, v[2])), lambda eq: cls(v[1], v[2], eq))(toks, j))
+
+
+def _binders(toks, i):
+    if not _is(toks, i, '('):
+        return (), i
+    p = _seq(_p('('), _many1(_ident), _p(')'))
+    return _map(p, lambda v: v[1])(toks, i)
+
+
+def scope(sig: Signature, names) -> Signature:
+    """sig with exactly the variables names in scope."""
+    return replace(sig, vars=frozenset(names))
 
 
 def _symbol(toks, i):
@@ -421,8 +439,16 @@ def _alias(toks, i):
     return _map(_seq(_kw('as'), _ident), lambda v: v[1])(toks, i)
 
 
-_import = _map(_seq(_kw('import'), _tok('str', what='quoted path'), _alias),
-               lambda v: Import(v[1].text[1:-1], v[2]))
+def _hiding(toks, i):
+    if not _is(toks, i, 'hiding'):
+        return (), i
+    return _map(_seq(_kw('hiding'), _many1(_symbol)),
+                lambda v: v[1])(toks, i)
+
+
+_import = _map(_seq(_kw('import'), _tok('str', what='quoted path'), _alias,
+                    _hiding),
+               lambda v: Import(v[1].text[1:-1], v[2], v[3]))
 
 
 def _step(sig):
@@ -448,15 +474,14 @@ def _cite(t, name):
     return 'cite', (name,), (), t.line, t.col
 
 
-def _var(sig):
-    def run(toks, i):
-        return _bind(_ident(toks, i), lambda n, j: (n, j) if n in sig.vars
-                     else _err(toks, i, f"{n!r} is not a variable"))
-    return run
+def _var(toks, i):
+    """A variable of the cited premise, so not one in scope here."""
+    return _bind(_ident(toks, i), lambda n, j: (n, j) if n not in KEYWORDS
+                 else _err(toks, i, f"{n!r} is not a variable"))
 
 
 def _sigma(sig):
-    bind = _map(_seq(_var(sig), _p(':='), term(sig)),
+    bind = _map(_seq(_var, _p(':='), term(sig)),
                 lambda v: (v[0], v[2]))
     body = _map(_seq(_p('['), _sep1(bind, _p(',')), _p(']')),
                 lambda v: v[1])

@@ -1,5 +1,5 @@
 import "base.tp"
-theorem bad: x = base.e
+theorem bad (x): x = base.e
 proof
   1. x = base.e  by refl
 qed

@@ -1,0 +1,13 @@
+# Hiding an import's notation frees the symbol for a local function.
+import "../lib/base.tp" hiding "*"
+fun cat/2 infixl 70 "*"
+
+theorem t (x y): x * y = x * y
+proof
+  1. x * y = x * y  by refl
+qed
+
+theorem u (x): base.mul(base.e, x) = x
+proof
+  1. base.mul(base.e, x) = x  by base.left_id
+qed

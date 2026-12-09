@@ -4,13 +4,12 @@
 fun mul/2 infixl 70 "*"
 fun inv/1
 const e
-var x y z
 
-axiom assoc:    (x * y) * z = x * (y * z)
-axiom left_id:  e * x = x
-axiom left_inv: inv(x) * x = e
+axiom assoc (x y z): (x * y) * z = x * (y * z)
+axiom left_id (x):   e * x = x
+axiom left_inv (x):  inv(x) * x = e
 
-theorem cancel: inv(x) * (x * y) = y
+theorem cancel (x y): inv(x) * (x * y) = y
 proof
   1. (inv(x) * x) * y = inv(x) * (x * y)
        by subst assoc [x := inv(x), y := x, z := y]
@@ -24,7 +23,7 @@ proof
 qed
 
 # A theorem used as a premise: cancel instantiated at inv(x).
-theorem cancel_inv: inv(inv(x)) * (inv(x) * y) = y
+theorem cancel_inv (x y): inv(inv(x)) * (inv(x) * y) = y
 proof
   1. inv(inv(x)) * (inv(x) * y) = y  by subst cancel [x := inv(x)]
 qed
@@ -32,9 +31,9 @@ qed
 # Problems. To work one, change it to a theorem and prove it.
 # p1 is the classic one; most of the others follow from it.
 
-conjecture p1: x * inv(x) = e
-conjecture p2: x * e = x
+conjecture p1 (x): x * inv(x) = e
+conjecture p2 (x): x * e = x
 conjecture p3: inv(e) = e
-conjecture p4: inv(inv(x)) = x
-conjecture p5: x * (inv(x) * y) = y
-conjecture p6: inv(x * y) = inv(y) * inv(x)
+conjecture p4 (x): inv(inv(x)) = x
+conjecture p5 (x y): x * (inv(x) * y) = y
+conjecture p6 (x y): inv(x * y) = inv(y) * inv(x)

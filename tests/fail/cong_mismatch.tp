@@ -1,10 +1,9 @@
-# expect: 1 11
+# expect: 1 10
 fun mul/2 infixl 70 "*"
 const e
-var x y z
-axiom left_id: e * x = x
+axiom left_id (x): e * x = x
 
-theorem t: e * x = e * e
+theorem t (x): e * x = e * e
 proof
   1. e = e  by refl
   2. x = x  by refl

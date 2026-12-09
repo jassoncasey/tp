@@ -56,7 +56,7 @@ class Kernel(unittest.TestCase):
 
 class Parser(unittest.TestCase):
     def eq(self, line):
-        return parse_line(SIG, 'axiom a: ' + line).eq
+        return parse_line(SIG, 'axiom a (x y z): ' + line).eq
 
     def test_left_assoc(self):
         self.assertEqual(self.eq('x * y * x = x').lhs, mul(mul(X, Y), X))
@@ -74,8 +74,8 @@ class Parser(unittest.TestCase):
         self.assertEqual(self.eq(show(SIG, t) + ' = x').lhs, t)
 
     def test_error_column(self):
-        self.assertEqual(parse_line(SIG, 'axiom a: x + y = x'),
-                         Err(1, 12, "undeclared infix operator '+'"))
+        self.assertEqual(parse_line(SIG, 'axiom a (x y): x + y = x'),
+                         Err(1, 18, "undeclared infix operator '+'"))
 
 
 if __name__ == '__main__':

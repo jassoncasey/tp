@@ -1,7 +1,6 @@
-# expect: 2 7
+# expect: 2 6
 fun mul/2 infixl 70 "*"
 const e
-var x y z
-axiom left_id: e * x = x
+axiom left_id (x): e * x = x
 fun f/2
-axiom a: f(x) = x
+axiom a (x): f(x) = x
