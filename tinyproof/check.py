@@ -128,6 +128,16 @@ def status(diags) -> int:
 # -- driver -----------------------------------------------------------
 
 def _line(st, item):
+    """One statement. Parsing and the kernel recurse on terms, so a
+    term nested past Python's stack is reported, not raised."""
+    try:
+        return _check_line(st, item)
+    except RecursionError:
+        return _fail(st, item[0], 1, "statement nested too deeply",
+                     syntax=True)
+
+
+def _check_line(st, item):
     n, toks = item
     stmt = toks if isinstance(toks, Err) else parse(_scope(st), toks)
     if isinstance(stmt, Err):

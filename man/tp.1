@@ -104,6 +104,11 @@ an operator that already denotes a different function is an error.
 Variables are never imported.
 Definitions a module imports are not re-exported.
 Each module is checked once, and import cycles are errors.
+A module must be a
+.Pa .tp
+file, after resolving symbolic links, so a checked file cannot make
+.Nm
+quote other files in its messages.
 .It Ic theorem Ar name Oo Po Ar var ... Pc Oc : Ar lhs No = Ar rhs
 State a theorem.
 A
@@ -143,7 +148,8 @@ Every proof checks.
 .It 1
 A proof fails.
 .It 2
-Usage error, unreadable input, or syntax or declaration error.
+Usage error, unreadable input, or syntax or declaration error,
+including a statement nested too deeply to check.
 .El
 .Pp
 With several files the highest status is returned.

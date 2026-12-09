@@ -19,6 +19,8 @@ A small proof assistant for learning how proof assistants work.
 - Unix utility. Files or stdin in, results to stdout, diagnostics to
   stderr as `file:line:col: message`, documented exit codes, usage
   string, man page (`man/tp.1`).
+- Input is untrusted. A check never raises: deep nesting is a
+  diagnostic. Imports read only `.tp` files, links resolved.
 
 ## Architecture
 

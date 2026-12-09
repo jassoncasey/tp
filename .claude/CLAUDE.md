@@ -20,11 +20,18 @@ Read `README.md`, then `INDEX.md` (file map) and `DESIGN.md`
 - Kernel names are `path:name`; source names are qualified by module.
 - Diagnostics are `file:line:col: message` on stderr; exit 0 / 1 / 2
   as in `man/tp.1`.
+- Input is untrusted: a check reports, never raises (`_line` turns
+  deep nesting into a diagnostic), and imports read only `.tp` files
+  (`_load` in `tp`).
+- `tinyproof/view.py` output is parsed by `editor/vim/autoload/tp.vim`
+  (the `errors` section, ending at a blank line); change both
+  together.
 
 ## Workflow
 
 - `tests/run` after every change; it must print `all tests passed`.
-  It needs `data/etp/`; `scripts/fetch-etp` creates it.
+  It needs `data/etp/`; `scripts/fetch-etp` creates it. It also runs
+  the Vim panel test (`tests/panel.vim`) when Vim is installed.
 - A new behavior gets a test: a passing file in `tests/ok/`, a
   failing file in `tests/fail/` with a `# expect: CODE LINE` header,
   or a unit test in `tests/test_kernel.py`.

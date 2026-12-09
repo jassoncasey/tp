@@ -10,7 +10,7 @@ tinyproof/
 man/tp.1                  manual (mdoc)
 editor/vim/               Vim and Neovim package
 +-- ftdetect/, syntax/    .tp detection and highlighting
-+-- ftplugin/, autoload/  :TpPanel, the state panel
++-- ftplugin/, autoload/  :TpPanel (state panel); citation colors
 theories/                 library: worked theorems + conjectures
 +-- monoid.tp
 +-- group.tp              one-sided group axioms
