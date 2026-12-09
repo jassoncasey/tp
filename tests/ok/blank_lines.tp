@@ -1,0 +1,17 @@
+# Blank lines and comment lines are ignored, even inside a proof step.
+fun mul/2 infixl 70 "*"
+const e
+axiom left_id (x): e * x = x
+
+theorem t (x): x = e * x
+
+proof
+
+  # the axiom as it stands
+  1. e * x = x  by left_id
+
+  2. x = e * x
+
+       by symm 1
+
+qed
