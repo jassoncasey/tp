@@ -5,7 +5,7 @@ axiom left_id (x): e * x = x
 
 theorem t (x): e * e = x
 proof
-  1. e * e = e  by subst left_id [x := e]
+  1. e * e = e  by left_id[x := e]
   2. x = x      by refl
   3. e * e = x  by trans 1 2
 qed

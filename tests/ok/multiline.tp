@@ -11,9 +11,9 @@ theorem t (x y z): ((x * y) * z) * e
            = x * (y * (z * e))
 proof
   1. ((x * y) * z) * e = (x * y) * (z * e)
-       by subst assoc [x := x * y, y := z,
-                       z := e]
+       by assoc[x := x * y, y := z,
+                z := e]
   2. (x * y) * (z * e) = x * (y * (z * e))
-       by subst assoc [z := z * e]
+       by assoc[z := z * e]
   3. ((x * y) * z) * e = x * (y * (z * e))  by trans 1 2
 qed

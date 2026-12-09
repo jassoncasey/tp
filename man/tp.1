@@ -137,7 +137,7 @@ Steps are numbered from 1.
 .Sh RULES
 A premise is a step number or the name of an axiom or proved
 theorem, qualified by its module if imported.
-.Bl -tag -width "subst P [x := t, ...]"
+.Bl -tag -width "P[x := t, ...]"
 .It Ic refl
 t = t
 .It Ic symm Ar P
@@ -146,13 +146,18 @@ from s = t, infer t = s
 from s = t and t = u, infer s = u
 .It Ic cong Ar P1 ... Pn
 from si = ti, infer f(s1..sn) = f(t1..tn)
-.It Ic subst Ar P Bq Ar x No := Ar t , ...
-from s = t, infer the same equation with terms substituted
+.It Ar P Ns Bo Ar x No := Ar t , ... Bc
+subst: from s = t, infer the same equation with terms substituted
 simultaneously for variables of
 .Ar P
-.Pq its binders, not those in scope
-.It Ar name
-the cited axiom or theorem itself
+.Pq its binders, not those in scope ,
+as in
+.Ql comm[x := 0, y := x] .
+The bracket is the subst rule; the word
+.Ic subst
+is reserved but not written.
+.It Ar P
+the cited step, axiom, or theorem itself
 .El
 .Sh EXIT STATUS
 .Bl -tag -width Ds -compact

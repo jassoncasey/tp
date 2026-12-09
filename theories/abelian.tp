@@ -11,7 +11,7 @@ axiom right_neg (x): x + -x = 0
 
 theorem left_0 (x): 0 + x = x
 proof
-  1. 0 + x = x + 0  by subst comm [x := 0, y := x]
+  1. 0 + x = x + 0  by comm[x := 0, y := x]
   2. x + 0 = x      by right_0
   3. 0 + x = x      by trans 1 2
 qed
@@ -22,7 +22,7 @@ proof
   2. x + y = y + x              by comm
   3. z = z                      by refl
   4. (x + y) + z = (y + x) + z  by cong 2 3
-  5. (y + x) + z = y + (x + z)  by subst assoc [x := y, y := x]
+  5. (y + x) + z = y + (x + z)  by assoc[x := y, y := x]
   6. x + (y + z) = (y + x) + z  by trans 1 4
   7. x + (y + z) = y + (x + z)  by trans 6 5
 qed

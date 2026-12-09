@@ -13,5 +13,5 @@ qed
 
 theorem u: n.add(n.1, n.0) = n.1
 proof
-  1. n.add(n.1, n.0) = n.1  by subst n.add_0 [x := n.1]
+  1. n.add(n.1, n.0) = n.1  by n.add_0[x := n.1]
 qed

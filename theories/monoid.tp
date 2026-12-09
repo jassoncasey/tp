@@ -9,21 +9,21 @@ axiom right_id (x):  x * e = x
 
 theorem id_idem: e * e = e
 proof
-  1. e * e = e  by subst left_id [x := e]
+  1. e * e = e  by left_id[x := e]
 qed
 
 theorem assoc4 (x y z w): ((x * y) * z) * w = x * (y * (z * w))
 proof
   1. ((x * y) * z) * w = (x * y) * (z * w)
-       by subst assoc [x := x * y, y := z, z := w]
-  2. (x * y) * (z * w) = x * (y * (z * w))  by subst assoc [z := z * w]
+       by assoc[x := x * y, y := z, z := w]
+  2. (x * y) * (z * w) = x * (y * (z * w))  by assoc[z := z * w]
   3. ((x * y) * z) * w = x * (y * (z * w))  by trans 1 2
 qed
 
 theorem mid_id (x y): x * (e * y) = x * y
 proof
   1. x = x          by refl
-  2. e * y = y      by subst left_id [x := y]
+  2. e * y = y      by left_id[x := y]
   3. x * (e * y) = x * y  by cong 1 2
 qed
 

@@ -11,7 +11,7 @@ syntax keyword tpStatement const fun axiom theorem conjecture import
 syntax keyword tpBlock     proof qed
 syntax keyword tpKeyword   by as hiding
 syntax keyword tpFixity    infix infixl infixr prefix
-syntax keyword tpRule      refl symm trans cong subst
+syntax keyword tpRule      refl symm trans cong
 
 syntax match  tpComment /#.*/ contains=@Spell
 syntax region tpString  start=/"/ end=/"/ oneline

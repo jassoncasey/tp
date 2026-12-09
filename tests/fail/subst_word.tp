@@ -1,0 +1,7 @@
+# expect: 2 6
+fun mul/2
+axiom comm (x y): mul(x, y) = mul(y, x)
+theorem t (a b): mul(a, b) = mul(b, a)
+proof
+  1. mul(a, b) = mul(b, a)  by subst comm [x := a, y := b]
+qed

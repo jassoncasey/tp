@@ -62,6 +62,8 @@ tinyproof/
    `theorem cancel (x y): ...`; no file-level `var`. A substitution
    names the cited statement's variables, so variables are never
    imported. The binder list becomes `forall` with quantification.
+   Substitution is written after its premise, `comm[x := 0]`, as in
+   the literature; the bracket is the subst rule.
    Numerals name constants (`const 0 1`), with no built-in meaning;
    a step starts with a number and a `.`. Done.
 3. Hypotheses and implication.

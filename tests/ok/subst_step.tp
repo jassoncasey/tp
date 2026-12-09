@@ -1,0 +1,8 @@
+# A substitution may follow a step number as well as a name.
+fun f/1
+axiom a (x): f(x) = x
+theorem t (y): f(f(y)) = f(y)
+proof
+  1. f(y) = y  by a[x := y]
+  2. f(f(y)) = f(y)  by 1[y := f(y)]
+qed

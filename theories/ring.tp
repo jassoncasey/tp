@@ -22,11 +22,11 @@ axiom distrib_r (x y z): (x + y) * z = x * z + y * z
 theorem foil (x y z w): (x + y) * (z + w) = (x * z + x * w) + (y * z + y * w)
 proof
   1. (x + y) * (z + w) = x * (z + w) + y * (z + w)
-       by subst distrib_r [z := z + w]
+       by distrib_r[z := z + w]
   2. x * (z + w) = x * z + x * w
-       by subst distrib_l [y := z, z := w]
+       by distrib_l[y := z, z := w]
   3. y * (z + w) = y * z + y * w
-       by subst distrib_l [x := y, y := z, z := w]
+       by distrib_l[x := y, y := z, z := w]
   4. x * (z + w) + y * (z + w) = (x * z + x * w) + (y * z + y * w)
        by cong 2 3
   5. (x + y) * (z + w) = (x * z + x * w) + (y * z + y * w)

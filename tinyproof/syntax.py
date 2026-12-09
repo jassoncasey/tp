@@ -25,6 +25,8 @@ from .kernel import App, Eq, Var
 KEYWORDS = frozenset({'const', 'fun', 'axiom', 'theorem', 'proof', 'qed',
                       'by', 'infix', 'infixl', 'infixr', 'prefix',
                       'conjecture', 'import', 'as', 'hiding'})
+# subst is written as a bracket after its premise, P[x := t]; the
+# word is reserved so that a theorem cannot be named after the rule.
 RULES = frozenset({'refl', 'symm', 'trans', 'cong', 'subst'})
 _STARTERS = KEYWORDS - {'by', 'as', 'hiding', 'infix', 'infixl', 'infixr',
                         'prefix'}
@@ -461,22 +463,28 @@ def _step(sig):
     return _map(p, lambda v: Step(v[0], v[2], *v[4]))
 
 
+_ref = _alt(_int, _qualified)
+
+
 def _justification(sig):
     def run(toks, i):
         t = _at(toks, i)
+        if t.text == 'subst':
+            return _err(toks, i, "write a substitution as P[x := t, ...]")
         if t.kind == 'id' and t.text in RULES:
-            return _rule(sig, t)(toks, i + 1)
-        return _map(_qualified, lambda n: _cite(t, n))(toks, i)
+            return _rule(t)(toks, i + 1)
+        return _cite(sig, t)(toks, i)
     return run
 
 
-def _rule(sig, t):
-    p = _seq(_many(_alt(_int, _qualified)), _sigma(sig))
-    return _map(p, lambda v: (t.text, v[0], v[1], t.line, t.col))
+def _rule(t):
+    return _map(_many(_ref), lambda refs: (t.text, refs, (), t.line, t.col))
 
 
-def _cite(t, name):
-    return 'cite', (name,), (), t.line, t.col
+def _cite(sig, t):
+    """A premise by itself, or with a substitution: the subst rule."""
+    return _map(_seq(_ref, _sigma(sig)), lambda v: (
+        'subst' if v[1] else 'cite', (v[0],), v[1], t.line, t.col))
 
 
 def _var(toks, i):

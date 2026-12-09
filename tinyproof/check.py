@@ -427,17 +427,11 @@ def _justify(sig, env, steps, step):
     missing = [r for r, th in zip(step.refs, ths) if th is None]
     if missing:
         return f"no step or proved theorem {missing[0]}"
-    return _apply_rule(sig, step, ths)
+    return _APPLY[step.rule](sig, step, ths)
 
 
 def _lookup(env, steps, ref):
     return steps.get(ref) if isinstance(ref, int) else env.get(ref)
-
-
-def _apply_rule(sig, step, ths):
-    if step.sigma and step.rule != 'subst':
-        return "only subst takes a substitution"
-    return _APPLY[step.rule](sig, step, ths)
 
 
 def _refused(sig, r):

@@ -7,10 +7,10 @@ theorem cancel_inv2 (x y):
     g.inv(g.inv(g.inv(x))) * (g.inv(g.inv(x)) * y) = y
 proof
   1. g.inv(g.inv(g.inv(x))) * (g.inv(g.inv(x)) * y) = y
-       by subst g.cancel_inv [x := g.inv(x)]
+       by g.cancel_inv[x := g.inv(x)]
 qed
 
 theorem cancel_e (y): g.inv(g.e) * (g.e * y) = y
 proof
-  1. g.inv(g.e) * (g.e * y) = y  by subst g.cancel [x := g.e]
+  1. g.inv(g.e) * (g.e * y) = y  by g.cancel[x := g.e]
 qed

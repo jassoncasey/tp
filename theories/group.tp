@@ -12,11 +12,11 @@ axiom left_inv (x):  inv(x) * x = e
 theorem cancel (x y): inv(x) * (x * y) = y
 proof
   1. (inv(x) * x) * y = inv(x) * (x * y)
-       by subst assoc [x := inv(x), y := x, z := y]
+       by assoc[x := inv(x), y := x, z := y]
   2. inv(x) * x = e                       by left_inv
   3. y = y                                by refl
   4. (inv(x) * x) * y = e * y             by cong 2 3
-  5. e * y = y                            by subst left_id [x := y]
+  5. e * y = y                            by left_id[x := y]
   6. inv(x) * (x * y) = (inv(x) * x) * y  by symm 1
   7. inv(x) * (x * y) = e * y             by trans 6 4
   8. inv(x) * (x * y) = y                 by trans 7 5
@@ -25,7 +25,7 @@ qed
 # A theorem used as a premise: cancel instantiated at inv(x).
 theorem cancel_inv (x y): inv(inv(x)) * (inv(x) * y) = y
 proof
-  1. inv(inv(x)) * (inv(x) * y) = y  by subst cancel [x := inv(x)]
+  1. inv(inv(x)) * (inv(x) * y) = y  by cancel[x := inv(x)]
 qed
 
 # Problems. To work one, change it to a theorem and prove it.
