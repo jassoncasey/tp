@@ -7,6 +7,7 @@ tinyproof/
 +-- syntax.py             lexer, statement grouping, parser, printer
 +-- check.py              statements -> kernel calls; modules
 man/tp.1                  manual (mdoc)
+editor/vim/               Vim and Neovim package: ftdetect, syntax
 theories/                 library: worked theorems + conjectures
 +-- monoid.tp
 +-- group.tp              one-sided group axioms

@@ -38,6 +38,18 @@ $ ./tp t.tp
 t.tp:5: proved t
 ```
 
+## Editor
+
+`editor/vim` is a Vim and Neovim package for `.tp` files. Link it
+into a package directory:
+
+```
+mkdir -p ~/.vim/pack/tp/start
+ln -s "$PWD/editor/vim" ~/.vim/pack/tp/start/tp      # Vim
+mkdir -p ~/.local/share/nvim/site/pack/tp/start
+ln -s "$PWD/editor/vim" ~/.local/share/nvim/site/pack/tp/start/tp
+```
+
 ## More
 
 - `DESIGN.md`: goals, principles, architecture, milestones.
