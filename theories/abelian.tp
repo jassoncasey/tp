@@ -2,18 +2,18 @@
 
 fun add/2 infixl 60 "+"
 fun neg/1 prefix "-"
-const zero
+const 0
 
 axiom assoc (x y z):  (x + y) + z = x + (y + z)
 axiom comm (x y):     x + y = y + x
-axiom right_zero (x): x + zero = x
-axiom right_neg (x):  x + -x = zero
+axiom right_zero (x): x + 0 = x
+axiom right_neg (x):  x + -x = 0
 
-theorem left_zero (x): zero + x = x
+theorem left_zero (x): 0 + x = x
 proof
-  1. zero + x = x + zero  by subst comm [x := zero, y := x]
-  2. x + zero = x         by right_zero
-  3. zero + x = x         by trans 1 2
+  1. 0 + x = x + 0  by subst comm [x := 0, y := x]
+  2. x + 0 = x      by right_zero
+  3. 0 + x = x      by trans 1 2
 qed
 
 theorem swap (x y z): x + (y + z) = y + (x + z)
@@ -29,9 +29,9 @@ qed
 
 # Problems. To work one, change it to a theorem and prove it.
 
-conjecture p1 (x): -x + x = zero
+conjecture p1 (x): -x + x = 0
 conjecture p2 (x y): (x + y) + -y = x
-conjecture p3: -zero = zero
+conjecture p3: -0 = 0
 conjecture p4 (x): -(-x) = x
 conjecture p5 (x y): -(x + y) = -x + -y
 conjecture p6 (x y z): (x + y) + z = (x + z) + y
