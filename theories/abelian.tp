@@ -4,15 +4,15 @@ fun add/2 infixl 60 "+"
 fun neg/1 prefix "-"
 const 0
 
-axiom assoc (x y z):  (x + y) + z = x + (y + z)
-axiom comm (x y):     x + y = y + x
-axiom right_zero (x): x + 0 = x
-axiom right_neg (x):  x + -x = 0
+axiom assoc (x y z): (x + y) + z = x + (y + z)
+axiom comm (x y):    x + y = y + x
+axiom right_0 (x):   x + 0 = x
+axiom right_neg (x): x + -x = 0
 
-theorem left_zero (x): 0 + x = x
+theorem left_0 (x): 0 + x = x
 proof
   1. 0 + x = x + 0  by subst comm [x := 0, y := x]
-  2. x + 0 = x      by right_zero
+  2. x + 0 = x      by right_0
   3. 0 + x = x      by trans 1 2
 qed
 

@@ -11,11 +11,11 @@ const 0 1
 
 axiom add_assoc (x y z): (x + y) + z = x + (y + z)
 axiom add_comm (x y):    x + y = y + x
-axiom add_zero (x):      x + 0 = x
+axiom add_0 (x):         x + 0 = x
 axiom add_neg (x):       x + -x = 0
 axiom mul_assoc (x y z): (x * y) * z = x * (y * z)
-axiom mul_one_l (x):     1 * x = x
-axiom mul_one_r (x):     x * 1 = x
+axiom mul_1_l (x):       1 * x = x
+axiom mul_1_r (x):       x * 1 = x
 axiom distrib_l (x y z): x * (y + z) = x * y + x * z
 axiom distrib_r (x y z): (x + y) * z = x * z + y * z
 

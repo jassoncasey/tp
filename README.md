@@ -35,7 +35,7 @@ qed
 
 ```
 $ ./tp t.tp
-t.tp:5: proved t
+t.tp:6: proved t
 ```
 
 ## Editor

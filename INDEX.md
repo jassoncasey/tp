@@ -24,7 +24,13 @@ data/etp/                 ETP data, not in git (see SOURCE)
 +-- 2024-11-10-outcomes.json.zip
 |                         implication matrix: outcomes[a-1][b-1]
 |                         is the status of Equation a => Equation b
++-- Higman-Neumann.md, .json
+|                         results of the paper's Higman-Neumann
+|                         laws section
++-- most_wanted.md        upstream "most wanted" implications,
+|                         as of 2024-09-26
 +-- README.md, LICENSE    upstream documentation and license
++-- SOURCE                pinned commit, fetch date, license
 tests/
 +-- run                   all tests; exit 0 on success
 +-- test_kernel.py        unit tests: kernel and parser

@@ -28,6 +28,7 @@ Read `README.md`, then `INDEX.md` (file map) and `DESIGN.md`
 - A new behavior gets a test: a passing file in `tests/ok/`, a
   failing file in `tests/fail/` with a `# expect: CODE LINE` header,
   or a unit test in `tests/test_kernel.py`.
-- Language changes update `man/tp.1`, `DESIGN.md`, and `INDEX.md`
-  when files move.
+- Language changes update `man/tp.1`, `DESIGN.md`,
+  `editor/vim/syntax/tp.vim` (keywords, rules), and `INDEX.md` when
+  files move.
 - Library additions go in `theories/`; every worked proof must check.
