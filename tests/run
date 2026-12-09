@@ -31,10 +31,12 @@ for f in tests/fail/*.tp; do
     echo "$err" | grep -q "^$f:$2:" || fail "$f: no diagnostic on line $2"
 done
 
-# All 4694 ETP laws parse as axioms.
+# All 4694 ETP laws parse as axioms, with <> for the ETP's operator
+# as in theories/etp.
 [ -f data/etp/equations.txt ] || fail "no ETP data; run scripts/fetch-etp"
-{ printf 'fun op/2 infix 50 "◇"\n'
-  awk '{print "axiom eq" NR " (x y z w u v): " $0}' data/etp/equations.txt
+{ printf 'fun op/2 infix 50 "<>"\n'
+  sed 's/\xE2\x97\x87/<>/g' data/etp/equations.txt \
+      | awk '{print "axiom eq" NR " (x y z w u v): " $0}'
 } | "$tp" >/dev/null 2>&1 || fail "ETP equations do not parse"
 
 # Command line.
@@ -49,6 +51,8 @@ expect 0 "-- ends options" -- "$tp" -- theories/monoid.tp
 "$tp" < theories/group.tp >/dev/null || fail "stdin by default"
 "$tp" theories/group.tp | grep -q '^theories/group.tp:[0-9]*: open p1$' \
     || fail "conjectures reported as open"
+"$tp" tests/ok/prove_conjecture.tp | grep -q ': open sym_id$' \
+    && fail "a proved conjecture is reported as open"
 expect 1 "worst status wins" -- \
     "$tp" theories/monoid.tp tests/fail/bad_refl.tp
 
@@ -59,6 +63,8 @@ expect 1 "worst status wins" -- \
     | grep -q '^  error 10:20: step 3: trans' || fail "--at shows step errors"
 expect 0 "--name resolves imports" -- \
     sh -c "\"$tp\" --name theories/group_more.tp - < theories/group_more.tp"
+"$tp" --at 4 tests/ok/prove_import.tp \
+    | grep -q '^goal sym_id (x): x = p.e \* x$' || fail "--at in proof NAME"
 expect 2 "--at without a number" -- "$tp" --at x theories/monoid.tp
 expect 2 "--at with two files" -- "$tp" --at 3 theories/monoid.tp tests/a.tp
 expect 2 "--at without a value" -- "$tp" --at

@@ -1,0 +1,4 @@
+fun mul/2 infixl 70 "*"
+const e
+axiom left_id (x): e * x = x
+conjecture sym_id (x): x = e * x

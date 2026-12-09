@@ -1,9 +1,10 @@
 # ETP problem: Equation 4 implies Equation 42.
 # Outcome in data/etp: explicit_proof_true.
-# To work it, change the conjecture to a theorem and prove it.
+# To work it, write "proof eq42", steps, and "qed" below, or the same
+# in a file that imports this one, with the module name: "proof NAME.eq42".
 
-fun op/2 infix 50 "◇"
+fun op/2 infix 50 "<>"
 
-axiom eq4 (x y): x = x ◇ y
+axiom eq4 (x y): x = x <> y
 
-conjecture eq42 (x y z): x ◇ y = x ◇ z
+conjecture eq42 (x y z): x <> y = x <> z

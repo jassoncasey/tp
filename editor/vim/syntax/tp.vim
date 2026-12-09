@@ -21,6 +21,7 @@ syntax match  tpAssign  /:=/
 syntax match  tpAxiomName      /\%(\<axiom\s\+\)\@<=\h\w*'*/
 syntax match  tpTheoremName    /\%(\<theorem\s\+\)\@<=\h\w*'*/
 syntax match  tpConjectureName /\%(\<conjecture\s\+\)\@<=\h\w*'*/
+syntax match  tpProofTarget    /\%(\<proof\s\+\)\@<=\h[[:alnum:]_.]*'*/
 
 highlight default link tpStatement Statement
 highlight default link tpBlock     Keyword
@@ -37,6 +38,7 @@ highlight default link tpAxiomRef       tpAxiomName
 highlight default link tpTheoremName    Identifier
 highlight default link tpTheoremRef     tpTheoremName
 highlight default link tpConjectureName Todo
+highlight default link tpProofTarget    tpConjectureName
 
 call tp#refs()
 

@@ -27,7 +27,7 @@ proof
   3. x * (e * y) = x * y  by cong 1 2
 qed
 
-# Problems. To work one, change it to a theorem and prove it.
+# Problems. To work one, write "proof NAME", steps, and "qed" below.
 
 conjecture p1 (x y): (x * e) * y = x * y
 conjecture p2 (x): e * (x * e) = x

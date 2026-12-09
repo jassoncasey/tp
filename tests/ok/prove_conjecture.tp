@@ -1,0 +1,13 @@
+# A conjecture proved below it, then cited.
+fun mul/2 infixl 70 "*"
+const e
+axiom left_id (x): e * x = x
+conjecture sym_id (x): x = e * x
+proof sym_id
+  1. e * x = x  by left_id
+  2. x = e * x  by symm 1
+qed
+theorem again (y): y = e * y
+proof
+  1. y = e * y  by sym_id[x := y]
+qed

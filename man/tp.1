@@ -101,7 +101,9 @@ and
 whose variables are also in scope in its proof.
 .It Ic conjecture Ar name Oo Po Ar var ... Pc Oc : Ar lhs No = Ar rhs
 State an equation without proof.
-It is reported as open and cannot be cited.
+It is reported as open and cannot be cited until
+.Ic proof
+proves it.
 .It Ic import Qo Ar path Qc Oo Ic as Ar name Oc Oo Ic hiding Qo Ar sym Qc ... Oc
 Check the module at
 .Ar path ,
@@ -132,6 +134,19 @@ line, numbered steps, and a
 .Ic qed
 line follow.
 The last step must be the stated equation.
+.It Ic proof Ar name
+Prove the conjecture
+.Ar name ,
+declared above or imported
+.Pq Ar module . Ns Ar name ,
+without restating it.
+Numbered steps and a
+.Ic qed
+line follow, with the conjecture's variables in scope.
+The result is a theorem named
+.Ar name
+without its module; a conjecture in the same file is then reported
+as proved, not open.
 .It Ar n . Ar lhs No = Ar rhs Ic by Ar justification
 A proof step.
 Steps are numbered from 1.

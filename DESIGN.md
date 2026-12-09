@@ -65,7 +65,8 @@ tinyproof/
    Substitution is written after its premise, `comm[x := 0]`, as in
    the literature; the bracket is the subst rule.
    Numerals name constants (`const 0 1`), with no built-in meaning;
-   a step starts with a number and a `.`. Done.
+   a step starts with a number and a `.`. `proof NAME` proves a
+   conjecture, local or imported, without restating it. Done.
 3. Hypotheses and implication.
 4. Connectives: and, or, not.
 5. Quantification.

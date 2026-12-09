@@ -108,7 +108,7 @@ class Import:
 
 @dataclass(frozen=True)
 class Proof:
-    pass
+    target: str | None = None   # the conjecture it proves, if named
 
 
 @dataclass(frozen=True)
@@ -389,10 +389,19 @@ def _statements(sig):
     named = {w: _named(sig, w, c) for w, c in
              (('axiom', Axiom), ('theorem', Claim),
               ('conjecture', Conjecture))}
-    bare = {w: _map(_kw(w), lambda _, c=c: c()) for w, c in
-            (('proof', Proof), ('qed', Qed))}
-    return {**named, **bare, 'const': _const, 'fun': _fun,
-            'import': _import}
+    return {**named, 'proof': _proof, 'qed': _qed, 'const': _const,
+            'fun': _fun, 'import': _import}
+
+
+def _proof(toks, i):
+    """proof, or proof NAME for a conjecture."""
+    if i + 1 == len(toks):
+        return _map(_kw('proof'), lambda _: Proof())(toks, i)
+    p = _seq(_kw('proof'), _qualified)
+    return _map(p, lambda v: Proof(v[1]))(toks, i)
+
+
+_qed = _map(_kw('qed'), lambda _: Qed())
 
 
 _const = _map(_seq(_kw('const'), _many1(_part)), lambda v: Const(v[1]))

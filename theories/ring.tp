@@ -33,7 +33,7 @@ proof
        by trans 1 4
 qed
 
-# Problems. To work one, change it to a theorem and prove it.
+# Problems. To work one, write "proof NAME", steps, and "qed" below.
 # p1 is long in the five rules alone.
 
 conjecture p1 (x): x * 0 = 0

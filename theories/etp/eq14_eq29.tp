@@ -1,9 +1,10 @@
 # ETP problem: Equation 14 implies Equation 29.
 # Outcome in data/etp: explicit_proof_true.
-# To work it, change the conjecture to a theorem and prove it.
+# To work it, write "proof eq29", steps, and "qed" below, or the same
+# in a file that imports this one, with the module name: "proof NAME.eq29".
 
-fun op/2 infix 50 "◇"
+fun op/2 infix 50 "<>"
 
-axiom eq14 (x y): x = y ◇ (x ◇ y)
+axiom eq14 (x y): x = y <> (x <> y)
 
-conjecture eq29 (x y): x = (y ◇ x) ◇ y
+conjecture eq29 (x y): x = (y <> x) <> y

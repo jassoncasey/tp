@@ -27,7 +27,7 @@ proof
   7. x + (y + z) = y + (x + z)  by trans 6 5
 qed
 
-# Problems. To work one, change it to a theorem and prove it.
+# Problems. To work one, write "proof NAME", steps, and "qed" below.
 
 conjecture p1 (x): -x + x = 0
 conjecture p2 (x y): (x + y) + -y = x

@@ -1,9 +1,10 @@
 # ETP problem: Equation 9 implies Equation 51.
 # Outcome in data/etp: explicit_proof_true.
-# To work it, change the conjecture to a theorem and prove it.
+# To work it, write "proof eq51", steps, and "qed" below, or the same
+# in a file that imports this one, with the module name: "proof NAME.eq51".
 
-fun op/2 infix 50 "◇"
+fun op/2 infix 50 "<>"
 
-axiom eq9 (x y): x = x ◇ (x ◇ y)
+axiom eq9 (x y): x = x <> (x <> y)
 
-conjecture eq51 (x y z): x = x ◇ (x ◇ (y ◇ z))
+conjecture eq51 (x y z): x = x <> (x <> (y <> z))

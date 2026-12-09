@@ -44,6 +44,19 @@ $ ./tp t.tp
 t.tp:6: proved t
 ```
 
+A conjecture is proved by name, so its statement is not copied:
+
+```
+conjecture t (x): x = e * x
+proof t
+  1. e * x = x  by left_id
+  2. x = e * x  by symm 1
+qed
+```
+
+A file that imports the conjecture's module writes `proof m.t`;
+`theories/etp/eq14_eq29_proof.tp` is an example.
+
 ## Editor
 
 `editor/vim` is a Vim and Neovim package for `.tp` files. Each

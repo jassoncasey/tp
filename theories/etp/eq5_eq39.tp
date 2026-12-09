@@ -1,9 +1,10 @@
 # ETP problem: Equation 5 implies Equation 39.
 # Outcome in data/etp: explicit_proof_true.
-# To work it, change the conjecture to a theorem and prove it.
+# To work it, write "proof eq39", steps, and "qed" below, or the same
+# in a file that imports this one, with the module name: "proof NAME.eq39".
 
-fun op/2 infix 50 "◇"
+fun op/2 infix 50 "<>"
 
-axiom eq5 (x y): x = y ◇ x
+axiom eq5 (x y): x = y <> x
 
-conjecture eq39 (x y): x ◇ x = y ◇ x
+conjecture eq39 (x y): x <> x = y <> x

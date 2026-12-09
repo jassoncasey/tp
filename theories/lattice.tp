@@ -21,7 +21,7 @@ proof
   6. x /\ x = x                     by trans 4 5
 qed
 
-# Problems. To work one, change it to a theorem and prove it.
+# Problems. To work one, write "proof NAME", steps, and "qed" below.
 
 conjecture p1 (x): x \/ x = x
 conjecture p2 (x y): (x /\ y) \/ x = x

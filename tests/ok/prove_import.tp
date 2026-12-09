@@ -1,0 +1,10 @@
+# An imported conjecture proved by name, then cited unqualified.
+import "../lib/problem.tp" as p
+proof p.sym_id
+  1. p.e * x = x  by p.left_id
+  2. x = p.e * x  by symm 1
+qed
+theorem again (x): x = p.e * x
+proof
+  1. x = p.e * x  by sym_id
+qed

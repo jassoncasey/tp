@@ -13,6 +13,7 @@ editor/vim/               Vim and Neovim package
 +-- ftdetect/, syntax/    .tp detection and highlighting
 +-- ftplugin/, autoload/  :TpPanel (state panel); citation colors
 theories/                 library: worked theorems + conjectures
++-- README.md             the theories and how they relate
 +-- monoid.tp
 +-- group.tp              one-sided group axioms
 +-- group_more.tp         imports group.tp (module example)
@@ -21,6 +22,8 @@ theories/                 library: worked theorems + conjectures
 +-- lattice.tp
 +-- etp/                  ETP problems, one per file
     +-- eq4_eq4512.tp     worked: Equation 4 implies associativity
+    +-- eq14_eq29_proof.tp
+    |                     worked: proves the conjecture in eq14_eq29.tp
     +-- eqA_eqB.tp        conjecture: Equation A implies Equation B
 scripts/fetch-etp         fetches data/etp at a pinned ETP commit
 data/etp/                 ETP data, not in git (see SOURCE)
@@ -50,6 +53,8 @@ DESIGN.md                 goals, principles, architecture, milestones
 ## Conventions
 
 - `.tp` files: theory sources. A problem is a `conjecture`; to work
-  it, change it to `theorem` and add a proof.
+  it, write `proof NAME` and the steps below it, or in a file that
+  imports it (`proof module.NAME`).
 - ETP problem files are named `eqA_eqB.tp` for Equation A implies
   Equation B, with numbering from `data/etp/equations.txt`.
+  They write the ETP's operator as `<>`, which is easy to type.

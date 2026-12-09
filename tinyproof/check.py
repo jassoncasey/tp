@@ -76,6 +76,7 @@ class Goal:
 class Module:
     sig: Signature
     env: dict                                   # name -> Theorem
+    conj: dict = field(default_factory=dict)    # name -> (vars, eq)
 
 
 @dataclass(frozen=True)
@@ -88,6 +89,7 @@ class State:
     diags: tuple = ()
     proved: tuple = ()                          # ((line, name), ...)
     opened: tuple = ()                          # ((line, name, eq), ...)
+    conj: dict = field(default_factory=dict)    # name -> (vars, eq)
     modules: dict = field(default_factory=dict)  # path -> Module | None
     stack: tuple = ()                           # paths being checked
 
@@ -139,10 +141,19 @@ def _line(st, item):
 
 def _check_line(st, item):
     n, toks = item
+    if _unknown_goal(st, toks):
+        return st
     stmt = toks if isinstance(toks, Err) else parse(_scope(st), toks)
     if isinstance(stmt, Err):
         return _fail(st, stmt.line, stmt.col, stmt.msg, syntax=True)
     return _statement(_interrupt(st, n, stmt), n, stmt)
+
+
+def _unknown_goal(st, toks):
+    """A step of a proof of no known conjecture: nothing to parse in."""
+    g = st.goal
+    unknown = g is not None and g.eq is None
+    return unknown and not isinstance(toks, Err) and toks[0].kind == 'int'
 
 
 def _scope(st):
@@ -158,7 +169,7 @@ def _fail(st, n, col, msg, syntax=False):
 
 def _interrupt(st, n, stmt):
     """A declaration inside an open theorem closes it as unfinished."""
-    if st.goal is None or isinstance(stmt, (Proof, Step, Qed)):
+    if st.goal is None or isinstance(stmt, (Step, Qed)) or stmt == Proof():
         return st
     msg = f"theorem {st.goal.name}: missing qed"
     return replace(_fail(st, n, 1, msg, syntax=True), goal=None)
@@ -265,7 +276,8 @@ def _conjecture(st, n, c):
     bad = _bad_statement(st, c)
     if bad:
         return _fail(st, n, 1, bad, syntax=True)
-    return replace(st, opened=st.opened + ((n, c.name, c.eq),))
+    return replace(st, opened=st.opened + ((n, c.name, c.eq),),
+                   conj={**st.conj, c.name: (c.vars, c.eq)})
 
 
 # -- modules ----------------------------------------------------------
@@ -325,7 +337,14 @@ def _exports(st):
     infix = {s: v for s, v in sig.infix.items() if v[0] in own}
     prefix = {s: k for s, k in sig.prefix.items() if k in own}
     env = {n: th for n, th in st.env.items() if '.' not in n}
-    return Module(Signature(frozenset(), funs, infix, prefix), env)
+    return Module(Signature(frozenset(), funs, infix, prefix), env,
+                  _open_conjectures(st))
+
+
+def _open_conjectures(st):
+    """The module's own conjectures, less those it proves."""
+    return {n: c for n, c in st.conj.items()
+            if '.' not in n and n not in st.env}
 
 
 def _hide(mod, syms):
@@ -336,15 +355,16 @@ def _hide(mod, syms):
         return f"the module has no operator {missing[0]!r}"
     keep = lambda table: {s: v for s, v in table.items() if s not in syms}
     return Module(replace(sig, infix=keep(sig.infix),
-                          prefix=keep(sig.prefix)), mod.env)
+                          prefix=keep(sig.prefix)), mod.env, mod.conj)
 
 
 def _use(st, n, alias, mod):
     sig = mod if isinstance(mod, str) else _merge(st.sig, alias, mod.sig)
     if isinstance(sig, str):
         return _fail(st, n, 1, sig, syntax=True)
-    named = {f"{alias}.{k}": v for k, v in mod.env.items()}
-    return replace(st, sig=sig, env={**st.env, **named})
+    named = lambda d: {f"{alias}.{k}": v for k, v in d.items()}
+    return replace(st, sig=sig, env={**st.env, **named(mod.env)},
+                   conj={**st.conj, **named(mod.conj)})
 
 
 def _merge(a, alias, b):
@@ -365,10 +385,31 @@ def _clash(a, b):
 
 # -- proofs -----------------------------------------------------------
 
-def _proof(st, n, _):
+def _proof(st, n, p):
+    if p.target is not None:
+        return _open(st, n, p.target)
     if st.goal is None or st.goal.started:
         return _fail(st, n, 1, "proof without a theorem", syntax=True)
     return replace(st, goal=replace(st.goal, started=True))
+
+
+def _open(st, n, name):
+    """proof NAME: the conjecture's equation becomes the goal."""
+    vs, eq = st.conj.get(name, ((), None))
+    own = name.split('.')[-1]
+    bad = _bad_target(st, name, own, eq)
+    goal = Goal(own, vs, eq, n, started=True, failed=bool(bad))
+    if bad:
+        return replace(_fail(st, n, 1, bad, syntax=True), goal=goal)
+    return replace(st, goal=goal)
+
+
+def _bad_target(st, name, own, eq):
+    if eq is None:
+        return f"no conjecture {name}"
+    if own in st.env or (own != name and own in st.conj):
+        return f"{own!r} is already defined"
+    return None
 
 
 def _step(st, n, step):
@@ -395,7 +436,8 @@ def _record(st, n, g, th):
     if isinstance(th, str):
         return _fail(st, n, 1, f"theorem {g.name}: {th}")
     return replace(st, env={**st.env, g.name: th},
-                   proved=st.proved + ((g.line, g.name),))
+                   proved=st.proved + ((g.line, g.name),),
+                   opened=tuple(o for o in st.opened if o[1] != g.name))
 
 
 def _conclude(sig, g):

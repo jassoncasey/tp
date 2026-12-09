@@ -1,9 +1,10 @@
 # ETP problem: Equation 22 implies Equation 20.
 # Outcome in data/etp: explicit_proof_true.
-# To work it, change the conjecture to a theorem and prove it.
+# To work it, write "proof eq20", steps, and "qed" below, or the same
+# in a file that imports this one, with the module name: "proof NAME.eq20".
 
-fun op/2 infix 50 "◇"
+fun op/2 infix 50 "<>"
 
-axiom eq22 (x y z w): x = y ◇ (z ◇ w)
+axiom eq22 (x y z w): x = y <> (z <> w)
 
-conjecture eq20 (x y z): x = y ◇ (z ◇ y)
+conjecture eq20 (x y z): x = y <> (z <> y)

@@ -66,7 +66,8 @@ def _goal(st):
     errs = [f"  error {d.line}:{d.col}: {d.msg}" for d in st.diags
             if d.file == st.path and d.line >= g.line]
     note = ['  (later steps are not checked)'] * g.failed
-    head = 'goal ' + _statement(st.sig, g.name, g.eq, g.vars)
+    head = 'goal ' + (_statement(st.sig, g.name, g.eq, g.vars) if g.eq
+                      else f"{g.name}: no such conjecture")
     return [head] + steps + errs + note
 
 

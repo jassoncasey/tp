@@ -28,7 +28,7 @@ proof
   1. inv(inv(x)) * (inv(x) * y) = y  by cancel[x := inv(x)]
 qed
 
-# Problems. To work one, change it to a theorem and prove it.
+# Problems. To work one, write "proof NAME", steps, and "qed" below.
 # p1 is the classic one; most of the others follow from it.
 
 conjecture p1 (x): x * inv(x) = e
