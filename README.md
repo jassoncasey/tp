@@ -41,7 +41,9 @@ t.tp:6: proved t
 ## Editor
 
 `editor/vim` is a Vim and Neovim package for `.tp` files: syntax
-highlighting, and `:TpPanel`, a split that shows the state at the
+highlighting, where each citation is colored like its definition
+(axioms `tpAxiomName`, theorems `tpTheoremName`, conjectures
+`tpConjectureName`), and `:TpPanel`, a split that shows the state at the
 cursor (facts in scope, the open theorem's steps, errors) as you
 type. Errors also go to the location list (`:lnext`, `:lopen`).
 The panel runs `tp --at LINE`, which works from any editor or shell.

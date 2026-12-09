@@ -4,6 +4,9 @@ if exists('b:current_syntax')
   finish
 endif
 
+" Names may hold '.' (qualified) and "'"; see tp#refs for citations.
+syntax iskeyword @,48-57,_,192-255,.,39
+
 syntax keyword tpStatement const fun axiom theorem conjecture import
 syntax keyword tpBlock     proof qed
 syntax keyword tpKeyword   by as hiding
@@ -15,8 +18,9 @@ syntax region tpString  start=/"/ end=/"/ oneline
 syntax match  tpStep    /^\s*\d\+\./
 syntax match  tpNumber  /\<\d\+\>/
 syntax match  tpAssign  /:=/
-syntax match  tpName
-      \ /\%(\<\%(axiom\|theorem\|conjecture\)\s\+\)\@<=\h\w*'*/
+syntax match  tpAxiomName      /\%(\<axiom\s\+\)\@<=\h\w*'*/
+syntax match  tpTheoremName    /\%(\<theorem\s\+\)\@<=\h\w*'*/
+syntax match  tpConjectureName /\%(\<conjecture\s\+\)\@<=\h\w*'*/
 
 highlight default link tpStatement Statement
 highlight default link tpBlock     Keyword
@@ -28,6 +32,12 @@ highlight default link tpString    String
 highlight default link tpStep      Label
 highlight default link tpNumber    Number
 highlight default link tpAssign    Operator
-highlight default link tpName      Identifier
+highlight default link tpAxiomName      Type
+highlight default link tpAxiomRef       tpAxiomName
+highlight default link tpTheoremName    Identifier
+highlight default link tpTheoremRef     tpTheoremName
+highlight default link tpConjectureName Todo
+
+call tp#refs()
 
 let b:current_syntax = 'tp'
