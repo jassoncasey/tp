@@ -1,0 +1,33 @@
+# Lie ring: an abelian group with a bracket that is bilinear,
+# alternating, and satisfies the Jacobi identity. The commutator
+# x * y - y * x of an associative ring is the standard example.
+
+fun add/2 infixl 60 "+"
+fun neg/1 prefix "-"
+fun br/2
+const 0
+
+axiom add_assoc (x y z): (x + y) + z = x + (y + z)
+axiom add_comm (x y):    x + y = y + x
+axiom add_0 (x):         x + 0 = x
+axiom add_neg (x):       x + -x = 0
+axiom lin_l (x y z):     br(x + y, z) = br(x, z) + br(y, z)
+axiom lin_r (x y z):     br(x, y + z) = br(x, y) + br(x, z)
+axiom alt (x):           br(x, x) = 0
+axiom jacobi (x y z):
+    br(x, br(y, z)) + br(y, br(z, x)) + br(z, br(x, y)) = 0
+
+theorem alt_sum (x y): br(x, x + y) + br(y, x + y) = 0
+proof
+  1. br(x + y, x + y) = br(x, x + y) + br(y, x + y)  by lin_l[z := x + y]
+  2. br(x + y, x + y) = 0                            by alt[x := x + y]
+  3. br(x, x + y) + br(y, x + y) = br(x + y, x + y)  by symm 1
+  4. br(x, x + y) + br(y, x + y) = 0                 by trans 3 2
+qed
+
+# Problems. To work one, write "proof NAME", steps, and "qed" below.
+
+conjecture p1 (x y): br(x, y) + br(y, x) = 0
+conjecture p2 (x y): br(x, y) = -br(y, x)
+conjecture p3 (x): br(0, x) = 0
+conjecture p4 (x y): br(x, -y) = -br(x, y)

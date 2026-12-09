@@ -1,0 +1,36 @@
+# Bounded lattice: a lattice with a least element 0 and a greatest
+# element 1.
+
+fun meet/2 infixl 70 "/\"
+fun join/2 infixl 60 "\/"
+const 0 1
+
+axiom meet_assoc (x y z): (x /\ y) /\ z = x /\ (y /\ z)
+axiom join_assoc (x y z): (x \/ y) \/ z = x \/ (y \/ z)
+axiom meet_comm (x y):    x /\ y = y /\ x
+axiom join_comm (x y):    x \/ y = y \/ x
+axiom absorb_mj (x y):    x /\ (x \/ y) = x
+axiom absorb_jm (x y):    x \/ (x /\ y) = x
+axiom join_0 (x):         x \/ 0 = x
+axiom meet_1 (x):         x /\ 1 = x
+
+theorem meet_0 (x): x /\ 0 = 0
+proof
+  1. 0 /\ (0 \/ x) = 0        by absorb_mj[x := 0, y := x]
+  2. 0 \/ x = x \/ 0          by join_comm[x := 0, y := x]
+  3. x \/ 0 = x               by join_0
+  4. 0 \/ x = x               by trans 2 3
+  5. 0 = 0                    by refl
+  6. 0 /\ (0 \/ x) = 0 /\ x   by cong 5 4
+  7. 0 /\ x = 0 /\ (0 \/ x)   by symm 6
+  8. 0 /\ x = 0               by trans 7 1
+  9. x /\ 0 = 0 /\ x          by meet_comm[y := 0]
+  10. x /\ 0 = 0              by trans 9 8
+qed
+
+# Problems. To work one, write "proof NAME", steps, and "qed" below.
+
+conjecture p1 (x): x \/ 1 = 1
+conjecture p2 (x): 1 /\ x = x
+conjecture p3 (x): 0 \/ x = x
+conjecture p4: 0 /\ 1 = 0

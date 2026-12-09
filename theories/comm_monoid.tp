@@ -1,0 +1,22 @@
+# Commutative monoid: associative and commutative, with an identity.
+# One identity law is enough; commutativity gives the other.
+
+fun mul/2 infixl 70 "*"
+const e
+
+axiom assoc (x y z): (x * y) * z = x * (y * z)
+axiom comm (x y):    x * y = y * x
+axiom left_id (x):   e * x = x
+
+theorem right_id (x): x * e = x
+proof
+  1. x * e = e * x  by comm[y := e]
+  2. e * x = x      by left_id
+  3. x * e = x      by trans 1 2
+qed
+
+# Problems. To work one, write "proof NAME", steps, and "qed" below.
+
+conjecture p1 (x y z): x * (y * z) = y * (x * z)
+conjecture p2 (x y z): (x * y) * z = (x * z) * y
+conjecture p3 (x y): (x * y) * e = y * x

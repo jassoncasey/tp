@@ -1,0 +1,27 @@
+# Distributive lattice: a lattice in which meet distributes over
+# join. The dual law, join over meet, follows (problem p1).
+
+fun meet/2 infixl 70 "/\"
+fun join/2 infixl 60 "\/"
+
+axiom meet_assoc (x y z): (x /\ y) /\ z = x /\ (y /\ z)
+axiom join_assoc (x y z): (x \/ y) \/ z = x \/ (y \/ z)
+axiom meet_comm (x y):    x /\ y = y /\ x
+axiom join_comm (x y):    x \/ y = y \/ x
+axiom absorb_mj (x y):    x /\ (x \/ y) = x
+axiom absorb_jm (x y):    x \/ (x /\ y) = x
+axiom distrib (x y z):    x /\ (y \/ z) = (x /\ y) \/ (x /\ z)
+
+theorem distrib_r (x y z): (y \/ z) /\ x = (x /\ y) \/ (x /\ z)
+proof
+  1. (y \/ z) /\ x = x /\ (y \/ z)         by meet_comm[x := y \/ z, y := x]
+  2. x /\ (y \/ z) = (x /\ y) \/ (x /\ z)  by distrib
+  3. (y \/ z) /\ x = (x /\ y) \/ (x /\ z)  by trans 1 2
+qed
+
+# Problems. To work one, write "proof NAME", steps, and "qed" below.
+
+conjecture p1 (x y z): x \/ (y /\ z) = (x \/ y) /\ (x \/ z)
+conjecture p2 (x y z): (x \/ y) /\ z = (x /\ z) \/ (y /\ z)
+conjecture p3 (x y z):
+    ((x /\ y) \/ (y /\ z)) \/ (z /\ x) = ((x \/ y) /\ (y \/ z)) /\ (z \/ x)

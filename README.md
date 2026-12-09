@@ -119,8 +119,10 @@ ln -s "$PWD/editor/vim" ~/.local/share/nvim/site/pack/tp/start/tp
 
 - `DESIGN.md`: goals, principles, architecture, milestones.
 - `INDEX.md`: every file and directory.
-- `theories/`: algebra library and problems; `theories/etp/`:
-  problems from the Equational Theories Project.
+- `theories/`: algebra library and problems, from semigroups and
+  quasigroups to rings, lattices, and Boolean and Heyting algebras;
+  `theories/README.md` describes each and how they relate.
+  `theories/etp/`: problems from the Equational Theories Project.
 
 ## License
 

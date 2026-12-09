@@ -1,0 +1,36 @@
+# Moufang loop: a loop satisfying the Moufang identity, a weak form
+# of associativity. The nonzero octonions of norm 1 form one; it is
+# not a group.
+
+fun mul/2 infixl 70 "*"
+fun ldiv/2 infixl 70 "\"
+fun rdiv/2 infixl 70 "/"
+const e
+
+axiom ldiv_mul (x y): x \ (x * y) = y
+axiom mul_ldiv (x y): x * (x \ y) = y
+axiom mul_rdiv (x y): (x * y) / y = x
+axiom rdiv_mul (x y): (x / y) * y = x
+axiom left_id (x):    e * x = x
+axiom right_id (x):   x * e = x
+axiom moufang (x y z): z * (x * (z * y)) = ((z * x) * z) * y
+
+theorem flexible (x z): z * (x * z) = (z * x) * z
+proof
+  1. z * (x * (z * e)) = ((z * x) * z) * e  by moufang[y := e]
+  2. z * e = z                              by right_id[x := z]
+  3. x = x                                  by refl
+  4. x * (z * e) = x * z                    by cong 3 2
+  5. z = z                                  by refl
+  6. z * (x * (z * e)) = z * (x * z)        by cong 5 4
+  7. ((z * x) * z) * e = (z * x) * z        by right_id[x := (z * x) * z]
+  8. z * (x * z) = z * (x * (z * e))        by symm 6
+  9. z * (x * z) = ((z * x) * z) * e        by trans 8 1
+  10. z * (x * z) = (z * x) * z             by trans 9 7
+qed
+
+# Problems. To work one, write "proof NAME", steps, and "qed" below.
+
+conjecture p1 (x y z): ((x * z) * y) * z = x * (z * (y * z))
+conjecture p2 (x y z): (z * x) * (y * z) = (z * (x * y)) * z
+conjecture p3 (x): x \ e = e / x

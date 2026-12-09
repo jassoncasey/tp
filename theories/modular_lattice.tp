@@ -1,0 +1,29 @@
+# Modular lattice: a lattice satisfying the modular law, written as
+# an equation. Every distributive lattice is modular.
+
+fun meet/2 infixl 70 "/\"
+fun join/2 infixl 60 "\/"
+
+axiom meet_assoc (x y z): (x /\ y) /\ z = x /\ (y /\ z)
+axiom join_assoc (x y z): (x \/ y) \/ z = x \/ (y \/ z)
+axiom meet_comm (x y):    x /\ y = y /\ x
+axiom join_comm (x y):    x \/ y = y \/ x
+axiom absorb_mj (x y):    x /\ (x \/ y) = x
+axiom absorb_jm (x y):    x \/ (x /\ y) = x
+axiom modular (x y z):    x /\ (y \/ (x /\ z)) = (x /\ y) \/ (x /\ z)
+
+theorem modular_c (x y z): (y \/ (x /\ z)) /\ x = (x /\ y) \/ (x /\ z)
+proof
+  1. (y \/ (x /\ z)) /\ x = x /\ (y \/ (x /\ z))
+       by meet_comm[x := y \/ (x /\ z), y := x]
+  2. x /\ (y \/ (x /\ z)) = (x /\ y) \/ (x /\ z)
+       by modular
+  3. (y \/ (x /\ z)) /\ x = (x /\ y) \/ (x /\ z)
+       by trans 1 2
+qed
+
+# Problems. To work one, write "proof NAME", steps, and "qed" below.
+
+conjecture p1 (x y z): x \/ (y /\ (x \/ z)) = (x \/ y) /\ (x \/ z)
+conjecture p2 (x y z): x /\ ((x /\ z) \/ y) = (x /\ y) \/ (x /\ z)
+conjecture p3 (x): x /\ x = x

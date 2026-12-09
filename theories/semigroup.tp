@@ -1,0 +1,15 @@
+# Semigroup: one associative operation, nothing else.
+
+fun mul/2 infixl 70 "*"
+
+axiom assoc (x y z): (x * y) * z = x * (y * z)
+
+theorem assoc_mid (x y z w): (x * (y * z)) * w = x * ((y * z) * w)
+proof
+  1. (x * (y * z)) * w = x * ((y * z) * w)  by assoc[y := y * z, z := w]
+qed
+
+# Problems. To work one, write "proof NAME", steps, and "qed" below.
+
+conjecture p1 (x y z w): ((x * y) * z) * w = x * (y * (z * w))
+conjecture p2 (x y z w): (x * y) * (z * w) = x * ((y * z) * w)

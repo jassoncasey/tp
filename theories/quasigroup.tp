@@ -1,0 +1,29 @@
+# Quasigroup: an operation * with left and right division, so that
+# a * x = b and x * a = b each have exactly one solution, x = a \ b
+# and x = b / a. No associativity, no identity. The multiplication
+# table of a finite quasigroup is a Latin square.
+
+fun mul/2 infixl 70 "*"
+fun ldiv/2 infixl 70 "\"
+fun rdiv/2 infixl 70 "/"
+
+axiom ldiv_mul (x y): x \ (x * y) = y
+axiom mul_ldiv (x y): x * (x \ y) = y
+axiom mul_rdiv (x y): (x * y) / y = x
+axiom rdiv_mul (x y): (x / y) * y = x
+
+theorem rdiv_ldiv (x y): y / (x \ y) = x
+proof
+  1. x * (x \ y) = y                        by mul_ldiv
+  2. (x * (x \ y)) / (x \ y) = x            by mul_rdiv[y := x \ y]
+  3. x \ y = x \ y                          by refl
+  4. (x * (x \ y)) / (x \ y) = y / (x \ y)  by cong 1 3
+  5. y / (x \ y) = (x * (x \ y)) / (x \ y)  by symm 4
+  6. y / (x \ y) = x                        by trans 5 2
+qed
+
+# Problems. To work one, write "proof NAME", steps, and "qed" below.
+
+conjecture p1 (x y): (y / x) \ y = x
+conjecture p2 (x y): (x * y) / (x \ (x * y)) = x
+conjecture p3 (x y): x \ ((x * y) / y) = x \ x

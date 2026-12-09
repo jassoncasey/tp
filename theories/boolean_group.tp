@@ -1,0 +1,27 @@
+# Boolean group: a group in which every element is its own inverse,
+# x * x = e. Such a group is abelian (problem p1).
+
+fun mul/2 infixl 70 "*"
+const e
+
+axiom assoc (x y z): (x * y) * z = x * (y * z)
+axiom left_id (x):   e * x = x
+axiom square (x):    x * x = e
+
+theorem cancel (x y): x * (x * y) = y
+proof
+  1. (x * x) * y = x * (x * y)  by assoc[y := x, z := y]
+  2. x * x = e                  by square
+  3. y = y                      by refl
+  4. (x * x) * y = e * y        by cong 2 3
+  5. e * y = y                  by left_id[x := y]
+  6. x * (x * y) = (x * x) * y  by symm 1
+  7. x * (x * y) = e * y        by trans 6 4
+  8. x * (x * y) = y            by trans 7 5
+qed
+
+# Problems. To work one, write "proof NAME", steps, and "qed" below.
+
+conjecture p1 (x y): x * y = y * x
+conjecture p2 (x): x * e = x
+conjecture p3 (x y): (x * y) * (x * y) = e

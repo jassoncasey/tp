@@ -1,0 +1,35 @@
+# Rng: a ring without a multiplicative identity (a ring without the
+# "i"). The even integers are one.
+
+fun add/2 infixl 60 "+"
+fun mul/2 infixl 70 "*"
+fun neg/1 prefix "-"
+const 0
+
+axiom add_assoc (x y z): (x + y) + z = x + (y + z)
+axiom add_comm (x y):    x + y = y + x
+axiom add_0 (x):         x + 0 = x
+axiom add_neg (x):       x + -x = 0
+axiom mul_assoc (x y z): (x * y) * z = x * (y * z)
+axiom distrib_l (x y z): x * (y + z) = x * y + x * z
+axiom distrib_r (x y z): (x + y) * z = x * z + y * z
+
+theorem foil (x y z w): (x + y) * (z + w) = (x * z + x * w) + (y * z + y * w)
+proof
+  1. (x + y) * (z + w) = x * (z + w) + y * (z + w)
+       by distrib_r[z := z + w]
+  2. x * (z + w) = x * z + x * w
+       by distrib_l[y := z, z := w]
+  3. y * (z + w) = y * z + y * w
+       by distrib_l[x := y, y := z, z := w]
+  4. x * (z + w) + y * (z + w) = (x * z + x * w) + (y * z + y * w)
+       by cong 2 3
+  5. (x + y) * (z + w) = (x * z + x * w) + (y * z + y * w)
+       by trans 1 4
+qed
+
+# Problems. To work one, write "proof NAME", steps, and "qed" below.
+
+conjecture p1 (x): x * 0 = 0
+conjecture p2 (x): -(-x) = x
+conjecture p3 (x y): x * -y = -(x * y)

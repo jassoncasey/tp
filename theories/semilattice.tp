@@ -1,0 +1,24 @@
+# Semilattice: an associative, commutative, idempotent operation,
+# here meet.
+
+fun meet/2 infixl 70 "/\"
+
+axiom assoc (x y z): (x /\ y) /\ z = x /\ (y /\ z)
+axiom comm (x y):    x /\ y = y /\ x
+axiom idem (x):      x /\ x = x
+
+theorem absorb (x y): x /\ (x /\ y) = x /\ y
+proof
+  1. (x /\ x) /\ y = x /\ (x /\ y)  by assoc[y := x, z := y]
+  2. x /\ x = x                     by idem
+  3. y = y                          by refl
+  4. (x /\ x) /\ y = x /\ y         by cong 2 3
+  5. x /\ (x /\ y) = (x /\ x) /\ y  by symm 1
+  6. x /\ (x /\ y) = x /\ y         by trans 5 4
+qed
+
+# Problems. To work one, write "proof NAME", steps, and "qed" below.
+
+conjecture p1 (x y): (x /\ y) /\ y = x /\ y
+conjecture p2 (x y): x /\ (y /\ x) = x /\ y
+conjecture p3 (x y z): (x /\ y) /\ (x /\ z) = x /\ (y /\ z)

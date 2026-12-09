@@ -1,0 +1,30 @@
+# Commutative ring with identity: a ring in which * commutes. One
+# identity law and one distributive law are enough; commutativity
+# gives the others.
+
+fun add/2 infixl 60 "+"
+fun mul/2 infixl 70 "*"
+fun neg/1 prefix "-"
+const 0 1
+
+axiom add_assoc (x y z): (x + y) + z = x + (y + z)
+axiom add_comm (x y):    x + y = y + x
+axiom add_0 (x):         x + 0 = x
+axiom add_neg (x):       x + -x = 0
+axiom mul_assoc (x y z): (x * y) * z = x * (y * z)
+axiom mul_comm (x y):    x * y = y * x
+axiom mul_1 (x):         1 * x = x
+axiom distrib (x y z):   x * (y + z) = x * y + x * z
+
+theorem mul_1_r (x): x * 1 = x
+proof
+  1. x * 1 = 1 * x  by mul_comm[y := 1]
+  2. 1 * x = x      by mul_1
+  3. x * 1 = x      by trans 1 2
+qed
+
+# Problems. To work one, write "proof NAME", steps, and "qed" below.
+
+conjecture p1 (x y z): (x + y) * z = x * z + y * z
+conjecture p2 (x): x * 0 = 0
+conjecture p3 (x y): (x + y) * (x + y) = (x * x + (x * y + x * y)) + y * y

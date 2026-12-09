@@ -14,12 +14,16 @@ editor/vim/               Vim and Neovim package
 +-- ftplugin/, autoload/  :TpPanel (state panel); citation colors
 theories/                 library: worked theorems + conjectures
 +-- README.md             the theories and how they relate
-+-- monoid.tp
++-- semigroup.tp, monoid.tp, comm_monoid.tp
 +-- group.tp              one-sided group axioms
 +-- group_more.tp         imports group.tp (module example)
-+-- abelian.tp
-+-- ring.tp
-+-- lattice.tp
++-- abelian.tp, boolean_group.tp
++-- quasigroup.tp, loop.tp, moufang_loop.tp
++-- semiring.tp, rng.tp, ring.tp, comm_ring.tp, boolean_ring.tp
++-- lie_ring.tp
++-- semilattice.tp, lattice.tp, bounded_lattice.tp
++-- modular_lattice.tp, distributive_lattice.tp
++-- boolean_algebra.tp, heyting_algebra.tp
 +-- etp/                  ETP problems, one per file
     +-- eq4_eq4512.tp     worked: Equation 4 implies associativity
     +-- eq14_eq29_proof.tp

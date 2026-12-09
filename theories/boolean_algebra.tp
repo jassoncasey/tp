@@ -1,0 +1,35 @@
+# Boolean algebra: a bounded distributive lattice in which every
+# element has a complement. The two-element algebra of truth values
+# and the algebra of subsets of a set are the standard examples.
+
+fun meet/2 infixl 70 "/\"
+fun join/2 infixl 60 "\/"
+fun compl/1 prefix "~"
+const 0 1
+
+axiom meet_assoc (x y z): (x /\ y) /\ z = x /\ (y /\ z)
+axiom join_assoc (x y z): (x \/ y) \/ z = x \/ (y \/ z)
+axiom meet_comm (x y):    x /\ y = y /\ x
+axiom join_comm (x y):    x \/ y = y \/ x
+axiom absorb_mj (x y):    x /\ (x \/ y) = x
+axiom absorb_jm (x y):    x \/ (x /\ y) = x
+axiom distrib (x y z):    x /\ (y \/ z) = (x /\ y) \/ (x /\ z)
+axiom join_0 (x):         x \/ 0 = x
+axiom meet_1 (x):         x /\ 1 = x
+axiom meet_compl (x):     x /\ ~x = 0
+axiom join_compl (x):     x \/ ~x = 1
+
+theorem compl_meet (x): ~x /\ x = 0
+proof
+  1. ~x /\ x = x /\ ~x  by meet_comm[x := ~x, y := x]
+  2. x /\ ~x = 0        by meet_compl
+  3. ~x /\ x = 0        by trans 1 2
+qed
+
+# Problems. To work one, write "proof NAME", steps, and "qed" below.
+
+conjecture p1 (x): x /\ x = x
+conjecture p2 (x): ~(~x) = x
+conjecture p3: ~0 = 1
+conjecture p4 (x y): ~(x /\ y) = ~x \/ ~y
+conjecture p5 (x y): x \/ (~x /\ y) = x \/ y

@@ -1,0 +1,43 @@
+# Semiring with 0 and 1: a commutative monoid under +, a monoid
+# under *, * distributes over + on both sides, and 0 annihilates.
+#
+# Without negation, x * 0 = 0 cannot be derived as in a ring, so it
+# is an axiom. The natural numbers are the standard example.
+
+fun add/2 infixl 60 "+"
+fun mul/2 infixl 70 "*"
+const 0 1
+
+axiom add_assoc (x y z): (x + y) + z = x + (y + z)
+axiom add_comm (x y):    x + y = y + x
+axiom add_0 (x):         x + 0 = x
+axiom mul_assoc (x y z): (x * y) * z = x * (y * z)
+axiom mul_1_l (x):       1 * x = x
+axiom mul_1_r (x):       x * 1 = x
+axiom distrib_l (x y z): x * (y + z) = x * y + x * z
+axiom distrib_r (x y z): (x + y) * z = x * z + y * z
+axiom mul_0_l (x):       0 * x = 0
+axiom mul_0_r (x):       x * 0 = 0
+
+theorem add_0_l (x): 0 + x = x
+proof
+  1. 0 + x = x + 0  by add_comm[x := 0, y := x]
+  2. x + 0 = x      by add_0
+  3. 0 + x = x      by trans 1 2
+qed
+
+theorem double (x): (1 + 1) * x = x + x
+proof
+  1. (1 + 1) * x = 1 * x + 1 * x  by distrib_r[x := 1, y := 1, z := x]
+  2. 1 * x = x                    by mul_1_l
+  3. 1 * x + 1 * x = x + x        by cong 2 2
+  4. (1 + 1) * x = x + x          by trans 1 3
+qed
+
+# Problems. To work one, write "proof NAME", steps, and "qed" below.
+
+conjecture p1 (x y): x * (y + 1) = x * y + x
+conjecture p2 (x y): (x + 1) * y = x * y + y
+conjecture p3 (x y): (x + y) * 0 + x = x
+conjecture p4 (x): x * (1 + 1) = x + x
+conjecture p5 (x): (x + 1) * (x + 1) = ((x * x + x) + x) + 1

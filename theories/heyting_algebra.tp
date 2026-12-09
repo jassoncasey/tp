@@ -1,0 +1,35 @@
+# Heyting algebra: a bounded lattice with an implication ->, the
+# algebra of intuitionistic logic. Its equational axioms say that
+# x /\ y <= z exactly when y <= x -> z.
+
+fun meet/2 infixl 70 "/\"
+fun join/2 infixl 60 "\/"
+fun imp/2 infixr 50 "->"
+const 0 1
+
+axiom meet_assoc (x y z): (x /\ y) /\ z = x /\ (y /\ z)
+axiom join_assoc (x y z): (x \/ y) \/ z = x \/ (y \/ z)
+axiom meet_comm (x y):    x /\ y = y /\ x
+axiom join_comm (x y):    x \/ y = y \/ x
+axiom absorb_mj (x y):    x /\ (x \/ y) = x
+axiom absorb_jm (x y):    x \/ (x /\ y) = x
+axiom join_0 (x):         x \/ 0 = x
+axiom meet_1 (x):         x /\ 1 = x
+axiom imp_self (x):       x -> x = 1
+axiom imp_mp (x y):       x /\ (x -> y) = x /\ y
+axiom imp_weak (x y):     y /\ (x -> y) = y
+axiom imp_meet (x y z):   x -> (y /\ z) = (x -> y) /\ (x -> z)
+
+theorem imp_weak_c (x y): (x -> y) /\ y = y
+proof
+  1. (x -> y) /\ y = y /\ (x -> y)  by meet_comm[x := x -> y, y := y]
+  2. y /\ (x -> y) = y              by imp_weak
+  3. (x -> y) /\ y = y              by trans 1 2
+qed
+
+# Problems. To work one, write "proof NAME", steps, and "qed" below.
+
+conjecture p1 (x): 1 -> x = x
+conjecture p2 (x): x -> 1 = 1
+conjecture p3 (x y): x -> (y -> x) = 1
+conjecture p4 (x): x /\ (x -> 0) = 0
