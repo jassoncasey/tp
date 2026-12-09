@@ -25,6 +25,7 @@ A small proof assistant for learning how proof assistants work.
 ```
 tp                   CLI: arguments, I/O, exit status
 tinyproof/
++-- view.py          a state -> text (tp --at)
 +-- syntax.py        text -> statements; printer
 +-- check.py         statements -> kernel calls; diagnostics
 +-- kernel.py        terms, theorems, rules (trusted)
@@ -61,4 +62,9 @@ tinyproof/
 5. Quantification.
 6. Induction.
 7. Tactics.
-8. Interactive mode, with a simple way to exit.
+8. Interactive mode. The checker folds statements into immutable
+   states; `trace` keeps every state, so any point of a file can be
+   shown. Working a proof means seeing the intermediate work: facts
+   in scope, steps so far, and errors, without holding them in mind.
+   - Editor panel: `tp --at LINE` and `:TpPanel` in Vim. Done.
+   - REPL on the same states, with undo and a simple way to exit.

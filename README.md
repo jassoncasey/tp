@@ -40,8 +40,12 @@ t.tp:6: proved t
 
 ## Editor
 
-`editor/vim` is a Vim and Neovim package for `.tp` files. Link it
-into a package directory:
+`editor/vim` is a Vim and Neovim package for `.tp` files: syntax
+highlighting, and `:TpPanel`, a split that shows the state at the
+cursor (facts in scope, the open theorem's steps, errors) as you
+type. Errors also go to the location list (`:lnext`, `:lopen`).
+The panel runs `tp --at LINE`, which works from any editor or shell.
+Link the package into a package directory:
 
 ```
 mkdir -p ~/.vim/pack/tp/start

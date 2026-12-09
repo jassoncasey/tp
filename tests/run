@@ -52,6 +52,26 @@ expect 0 "-- ends options" -- "$tp" -- theories/monoid.tp
 expect 1 "worst status wins" -- \
     "$tp" theories/monoid.tp tests/fail/bad_refl.tp
 
+# State at a line, and standard input named for its imports.
+"$tp" --at 15 theories/abelian.tp | grep -q '^goal left_0 (x): 0 + x = x$' \
+    || fail "--at shows the open theorem"
+"$tp" --at 10 tests/fail/trans_mismatch.tp \
+    | grep -q '^  error 10:20: step 3: trans' || fail "--at shows step errors"
+expect 0 "--name resolves imports" -- \
+    sh -c "\"$tp\" --name theories/group_more.tp - < theories/group_more.tp"
+expect 2 "--at without a number" -- "$tp" --at x theories/monoid.tp
+expect 2 "--at with two files" -- "$tp" --at 3 theories/monoid.tp tests/a.tp
+expect 2 "--at without a value" -- "$tp" --at
+
+# The Vim panel, if Vim is installed.
+if command -v vim >/dev/null; then
+    out=$(mktemp)
+    TP_OUT=$out vim -N -n -u NONE -i NONE -es -c 'set rtp^=editor/vim' \
+        -c 'filetype plugin on' -c 'source tests/panel.vim' </dev/null
+    grep -q '^goal left_0' "$out" || fail "Vim panel (tests/panel.vim)"
+    rm -f "$out"
+fi
+
 [ "$fails" = 0 ] && echo "all tests passed" && exit 0
 echo "$fails failure(s)"
 exit 1

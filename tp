@@ -4,28 +4,46 @@
 import signal
 import sys
 
-from tinyproof.check import check, reason, status
+from tinyproof.check import check, reason, status, trace
+from tinyproof.view import at, render
 
 USAGE = """\
-usage: tp [-h] [FILE...]
+usage: tp [-h] [--name PATH] [--at LINE] [FILE...]
 
 Check the proofs in each FILE. With no FILE, or when FILE is -,
 read standard input. See tp(1).
+
+  --name PATH  standard input is the file PATH: imports resolve
+               from it and messages name it
+  --at LINE    print the state at LINE of the one FILE: facts in
+               scope, the open theorem's steps, and the file's errors
 
 exit status: 0 all proofs check, 1 a proof fails,
              2 usage, input, or syntax error"""
 
 
-def _options(argv):
+def _options(argv, opts=()):
     match argv:
         case ['-h' | '--help', *_]:
             return 'help', None
+        case ['--name' | '--at' as opt, value, *rest]:
+            return _options(rest, opts + ((opt, value),))
+        case ['--name' | '--at' as opt]:
+            return 'error', f"{opt} needs a value"
         case ['--', *files]:
-            return 'files', files
+            return 'files', (dict(opts), files)
         case [opt, *_] if opt.startswith('-') and opt != '-':
-            return 'error', opt
+            return 'error', f"bad option {opt}"
         case files:
-            return 'files', files
+            return 'files', (dict(opts), files)
+
+
+def _bad(opts, files):
+    if '--at' not in opts:
+        return None
+    if not opts['--at'].isdigit() or opts['--at'] == '0':
+        return f"--at needs a line number, not {opts['--at']!r}"
+    return "--at takes one FILE" if len(files) > 1 else None
 
 
 def _read(path):
@@ -38,9 +56,15 @@ def _read(path):
         return e
 
 
+def _source(path, name):
+    """The path a file is checked as, and the name messages use."""
+    src = name if path == '-' and name else path
+    return src, '<stdin>' if src == '-' else src
+
+
 def _report(name, st):
     done = [(n, 'proved', t) for n, t in st.proved]
-    todo = [(n, 'open', t) for n, t in st.opened]
+    todo = [(n, 'open', t) for n, t, _ in st.opened]
     for line, what, thm in sorted(done + todo):
         print(f"{name}:{line}: {what} {thm}")
     for d in st.diags:
@@ -49,13 +73,26 @@ def _report(name, st):
     return status(st.diags)
 
 
-def _run(path):
+def _view(text, src, shown, line):
+    steps, final = trace(text, src, _read)
+    print(render(at(steps, line), final, shown), end='')
+    return status(final.diags)
+
+
+def _run(path, opts):
     text = _read(path)
     if isinstance(text, Exception):
         print(f"tp: {path}: {reason(text)}", file=sys.stderr)
         return 2
-    st = check(text, path, _read)
-    return _report('<stdin>' if path == '-' else path, st)
+    src, shown = _source(path, opts.get('--name'))
+    if '--at' in opts:
+        return _view(text, src, shown, int(opts['--at']))
+    return _report(shown, check(text, src, _read))
+
+
+def _usage_error(msg):
+    print(f"tp: {msg}\n{USAGE}", file=sys.stderr)
+    return 2
 
 
 def main(argv):
@@ -63,11 +100,13 @@ def main(argv):
         case 'help', _:
             print(USAGE)
             return 0
-        case 'error', opt:
-            print(f"tp: unknown option {opt}\n{USAGE}", file=sys.stderr)
-            return 2
-        case 'files', files:
-            return max(_run(f) for f in files or ['-'])
+        case 'error', msg:
+            return _usage_error(msg)
+        case 'files', (opts, files):
+            bad = _bad(opts, files)
+            if bad:
+                return _usage_error(bad)
+            return max(_run(f, opts) for f in files or ['-'])
 
 
 if __name__ == '__main__':

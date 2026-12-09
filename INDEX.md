@@ -5,9 +5,12 @@ tp                        CLI; the only code with side effects
 tinyproof/
 +-- kernel.py             terms, theorems, the five rules (trusted)
 +-- syntax.py             lexer, statement grouping, parser, printer
-+-- check.py              statements -> kernel calls; modules
++-- check.py              statements -> kernel calls; modules; trace
++-- view.py               the state at a line, as text (tp --at)
 man/tp.1                  manual (mdoc)
-editor/vim/               Vim and Neovim package: ftdetect, syntax
+editor/vim/               Vim and Neovim package
++-- ftdetect/, syntax/    .tp detection and highlighting
++-- ftplugin/, autoload/  :TpPanel, the state panel
 theories/                 library: worked theorems + conjectures
 +-- monoid.tp
 +-- group.tp              one-sided group axioms
@@ -34,6 +37,7 @@ data/etp/                 ETP data, not in git (see SOURCE)
 tests/
 +-- run                   all tests; exit 0 on success
 +-- test_kernel.py        unit tests: kernel and parser
++-- panel.vim             Vim panel smoke test (run if Vim exists)
 +-- ok/                   files that must check (exit 0)
 +-- fail/                 files that must fail; first line is
 |                         "# expect: CODE LINE"

@@ -7,6 +7,8 @@
 .Sh SYNOPSIS
 .Nm
 .Op Fl h
+.Op Fl \-name Ar path
+.Op Fl \-at Ar line
 .Op Ar
 .Sh DESCRIPTION
 .Nm
@@ -26,6 +28,24 @@ Diagnostics go to standard error as
 .Bl -tag -width Ds
 .It Fl h , Fl \-help
 Print usage and exit.
+.It Fl \-name Ar path
+Treat standard input as the file
+.Ar path :
+imports resolve from its directory and messages name it.
+An editor uses this to check an unsaved buffer.
+.It Fl \-at Ar line
+Instead of the usual report, print the state at
+.Ar line
+of the one
+.Ar file :
+the facts in scope with their status
+.Pq axiom , proved , open ,
+the imported modules, the open theorem with its checked steps and
+their errors, and every error in the file.
+The state is the one after the last statement that starts on or
+before
+.Ar line .
+Nothing is written to standard error; the exit status is as usual.
 .It Fl \-
 End of options.
 .El

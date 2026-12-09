@@ -17,6 +17,7 @@ bound by each statement, so they are never imported.
 import os
 from dataclasses import dataclass, field, replace
 from functools import reduce
+from itertools import accumulate
 
 from . import kernel
 from .kernel import App, Eq, Refusal
@@ -86,15 +87,27 @@ class State:
     goal: Goal | None = None
     diags: tuple = ()
     proved: tuple = ()                          # ((line, name), ...)
-    opened: tuple = ()                          # conjectures, same shape
+    opened: tuple = ()                          # ((line, name, eq), ...)
     modules: dict = field(default_factory=dict)  # path -> Module | None
     stack: tuple = ()                           # paths being checked
 
 
 def check(text: str, path: str = '-', load=None) -> State:
     """Check text read from path; load(path) reads imported modules."""
-    stack = (os.path.normpath(path),)
-    return _check(text, State(path=path, load=load, stack=stack))
+    return _check(text, _start(path, load))
+
+
+def trace(text: str, path: str = '-', load=None) -> tuple:
+    """((first line, state after it), ...) per statement, with line 0
+    for the start, and the final state, as check returns it."""
+    items = statements(text)
+    states = tuple(accumulate(items, _line, initial=_start(path, load)))
+    lines = (0,) + tuple(n for n, _ in items)
+    return tuple(zip(lines, states)), _eof(states[-1])
+
+
+def _start(path, load):
+    return State(path=path, load=load, stack=(os.path.normpath(path),))
 
 
 def _check(text, st):
@@ -215,7 +228,7 @@ def _bad_binders(sig, names):
 def _bad_theorem_name(st, name):
     if name in _RESERVED:
         return f"{name!r} is reserved"
-    taken = name in st.env or name in (m for _, m in st.opened)
+    taken = name in st.env or name in (m for _, m, _ in st.opened)
     return f"{name!r} is already defined" if taken else None
 
 
@@ -242,7 +255,7 @@ def _conjecture(st, n, c):
     bad = _bad_statement(st, c)
     if bad:
         return _fail(st, n, 1, bad, syntax=True)
-    return replace(st, opened=st.opened + ((n, c.name),))
+    return replace(st, opened=st.opened + ((n, c.name, c.eq),))
 
 
 # -- modules ----------------------------------------------------------
