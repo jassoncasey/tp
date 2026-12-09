@@ -46,6 +46,8 @@ highlighting, where each citation is colored like its definition
 `tpConjectureName`), and `:TpPanel`, a split that shows the state at the
 cursor (facts in scope, the open theorem's steps, errors) as you
 type. Errors also go to the location list (`:lnext`, `:lopen`).
+`let g:tp_panel = 'bottom'` puts the panel below instead of to the
+right; `g:tp_panel_size` sets its width or height.
 The panel runs `tp --at LINE`, which works from any editor or shell.
 Link the package into a package directory:
 

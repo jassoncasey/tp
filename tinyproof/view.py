@@ -1,7 +1,8 @@
 """View: the state at a line of a file, as text for an editor panel.
 
-The panel shows the facts in scope there, the imported modules, the
-open theorem with its checked steps, and every error in the file.
+The panel shows, most relevant first, the open theorem with its
+checked steps, every error in the file, the facts in scope there,
+and the imported modules.
 """
 
 from collections import Counter
@@ -18,7 +19,7 @@ def at(steps, line):
 
 def render(st, final, name) -> str:
     """st is the state to show; final gives the file's errors."""
-    sections = (_scope(st), _imports(st), _goal(st), _errors(final, name))
+    sections = (_goal(st), _errors(final, name), _scope(st), _imports(st))
     return '\n\n'.join('\n'.join(s) for s in sections if s) + '\n'
 
 

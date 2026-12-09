@@ -1,7 +1,8 @@
 " tinyproof state panel. A split beside a .tp buffer shows the state
 " at the cursor (tp --at); it follows edits and cursor moves, and the
 " file's errors go to the window's location list (:lnext, :lopen).
-" g:tp_command overrides the tp beside this package.
+" g:tp_command overrides the tp beside this package. g:tp_panel is
+" 'right' (default) or 'bottom'; g:tp_panel_size is its width or height.
 
 let s:tp = fnamemodify(resolve(expand('<sfile>:p')), ':h:h:h:h') . '/tp'
 
@@ -23,9 +24,11 @@ function! tp#toggle() abort
 endfunction
 
 function! s:open_panel() abort
-  execute 'botright ' . get(g:, 'tp_panel_width', 64) . 'vnew'
+  let l:bottom = get(g:, 'tp_panel', 'right') ==# 'bottom'
+  let l:size = get(g:, 'tp_panel_size', l:bottom ? 12 : 64)
+  execute 'botright ' . l:size . (l:bottom ? 'new' : 'vnew')
   setlocal buftype=nofile bufhidden=wipe noswapfile nobuflisted
-  setlocal nonumber norelativenumber nomodifiable winfixwidth
+  setlocal nonumber norelativenumber nomodifiable winfixwidth winfixheight
   syntax match Title /^\S.*/
   syntax match ErrorMsg /^  error .*/
   return bufnr('%')
@@ -60,6 +63,8 @@ endfunction
 function! s:errors(out) abort
   let l:at = index(a:out, 'errors')
   let l:rows = l:at < 0 ? [] : a:out[l:at + 1 :]
+  let l:end = index(l:rows, '')
+  let l:rows = l:end < 0 ? l:rows : l:rows[: l:end - 1]
   return map(filter(l:rows, 'v:val !=# "  (none)"'),
         \ 'substitute(v:val, "^  ", "", "")')
 endfunction
