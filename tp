@@ -6,18 +6,20 @@ import signal
 import sys
 
 from tinyproof.check import check, reason, status, trace
+from tinyproof.tree import draw, names
 from tinyproof.view import at, render
 
 USAGE = """\
-usage: tp [-h] [--name PATH] [--at LINE] [FILE...]
+usage: tp [-h] [--name PATH] [--at LINE | --tree NAME] [FILE...]
 
 Check the proofs in each FILE. With no FILE, or when FILE is -,
 read standard input. See tp(1).
 
   --name PATH  standard input is the file PATH: imports resolve
                from it and messages name it
-  --at LINE    print the state at LINE of the one FILE: facts in
-               scope, the open theorem's steps, and the file's errors
+  --at LINE    print the state at LINE of the one FILE: the open
+               theorem's proof so far, errors, and facts in scope
+  --tree NAME  print the derivation of theorem NAME in the one FILE
 
 exit status: 0 all proofs check, 1 a proof fails,
              2 usage, input, or syntax error"""
@@ -27,9 +29,9 @@ def _options(argv, opts=()):
     match argv:
         case ['-h' | '--help', *_]:
             return 'help', None
-        case ['--name' | '--at' as opt, value, *rest]:
+        case ['--name' | '--at' | '--tree' as opt, value, *rest]:
             return _options(rest, opts + ((opt, value),))
-        case ['--name' | '--at' as opt]:
+        case ['--name' | '--at' | '--tree' as opt]:
             return 'error', f"{opt} needs a value"
         case ['--', *files]:
             return 'files', (dict(opts), files)
@@ -40,11 +42,13 @@ def _options(argv, opts=()):
 
 
 def _bad(opts, files):
-    if '--at' not in opts:
-        return None
-    if not opts['--at'].isdigit() or opts['--at'] == '0':
+    one = [o for o in ('--at', '--tree') if o in opts]
+    if len(one) > 1:
+        return "--at and --tree cannot be combined"
+    if '--at' in opts and not opts['--at'].isdigit() \
+            or opts.get('--at') == '0':
         return f"--at needs a line number, not {opts['--at']!r}"
-    return "--at takes one FILE" if len(files) > 1 else None
+    return f"{one[0]} takes one FILE" if one and len(files) > 1 else None
 
 
 def _read(path):
@@ -76,10 +80,27 @@ def _report(name, st):
     todo = [(n, 'open', t) for n, t, _ in st.opened]
     for line, what, thm in sorted(done + todo):
         print(f"{name}:{line}: {what} {thm}")
+    return _diagnose(name, st)
+
+
+def _diagnose(name, st):
     for d in st.diags:
         where = name if d.file == st.path else d.file
         print(f"{where}:{d.line}:{d.col}: {d.msg}", file=sys.stderr)
     return status(st.diags)
+
+
+def _tree(text, src, shown, name):
+    steps, final = trace(text, src, _load)
+    th = final.env.get(name)
+    if th is None:
+        print(f"tp: {shown}: no axiom or theorem {name}", file=sys.stderr)
+        return 2
+    goals = [st.goal.steps for _, st in steps
+             if st.goal and st.goal.name == name]
+    numbers = {id(t): k for k, t in (goals[-1] if goals else {}).items()}
+    print('\n'.join(draw(final.sig, th, names(final.env), numbers)))
+    return _diagnose(shown, final)
 
 
 def _view(text, src, shown, line):
@@ -103,6 +124,8 @@ def _run(path, opts):
 def _check(text, src, shown, opts):
     if '--at' in opts:
         return _view(text, src, shown, int(opts['--at']))
+    if '--tree' in opts:
+        return _tree(text, src, shown, opts['--tree'])
     return _report(shown, check(text, src, _load))
 
 

@@ -28,6 +28,7 @@ A small proof assistant for learning how proof assistants work.
 tp                   CLI: arguments, I/O, exit status
 tinyproof/
 +-- view.py          a state -> text (tp --at)
++-- tree.py          a derivation -> ASCII tree (tp --tree, panel)
 +-- syntax.py        text -> statements; printer
 +-- check.py         statements -> kernel calls; diagnostics
 +-- kernel.py        terms, theorems, rules (trusted)
@@ -38,6 +39,10 @@ tinyproof/
   many other theorems it builds on, is rooted in the kernel.
 - A theorem is a sequent `hyps |- formula`; `hyps` is empty until
   hypotheses arrive.
+- Proof objects. Each theorem records its derivation (rule,
+  premises, argument), made by the kernel with the theorem. Trees
+  are drawn from it; certificates for an independent checker or for
+  export come with tactics, whose proofs are not in the source.
 - Operators are syntax for functions; the kernel sees only
   applications.
 - Kernel names carry the declaring module's path (`path:name`), so
@@ -68,5 +73,6 @@ tinyproof/
    states; `trace` keeps every state, so any point of a file can be
    shown. Working a proof means seeing the intermediate work: facts
    in scope, steps so far, and errors, without holding them in mind.
-   - Editor panel: `tp --at LINE` and `:TpPanel` in Vim. Done.
+   - Editor panel: `tp --at LINE` and `:TpPanel` in Vim, showing the
+     proof under construction as trees. `tp --tree NAME`. Done.
    - REPL on the same states, with undo and a simple way to exit.

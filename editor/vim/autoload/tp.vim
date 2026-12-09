@@ -3,16 +3,20 @@
 " file's errors go to the window's location list (:lnext, :lopen).
 " g:tp_command overrides the tp beside this package. g:tp_panel is
 " 'right' (default) or 'bottom'; g:tp_panel_size is its width or height.
+" :TpPanel [right|bottom] [SIZE] opens it there, replacing an open one.
 
 let s:tp = fnamemodify(resolve(expand('<sfile>:p')), ':h:h:h:h') . '/tp'
 
-function! tp#toggle() abort
-  if exists('b:tp_panel') && bufwinnr(b:tp_panel) > 0
+function! tp#toggle(args) abort
+  let l:open = exists('b:tp_panel') && bufwinnr(b:tp_panel) > 0
+  if l:open
     execute bufwinnr(b:tp_panel) . 'close'
+  endif
+  if l:open && empty(a:args)
     return
   endif
   let l:src = win_getid()
-  let l:panel = s:open_panel()
+  let l:panel = s:open_panel(split(a:args))
   call win_gotoid(l:src)
   let b:tp_panel = l:panel
   augroup tp
@@ -23,9 +27,15 @@ function! tp#toggle() abort
   call tp#update()
 endfunction
 
-function! s:open_panel() abort
-  let l:bottom = get(g:, 'tp_panel', 'right') ==# 'bottom'
-  let l:size = get(g:, 'tp_panel_size', l:bottom ? 12 : 64)
+function! tp#complete(...) abort
+  return ['right', 'bottom']
+endfunction
+
+function! s:open_panel(args) abort
+  let l:where = filter(copy(a:args), 'v:val =~# "^\\a"')
+  let l:sizes = filter(copy(a:args), 'v:val =~# "^\\d\\+$"')
+  let l:bottom = get(l:where, 0, get(g:, 'tp_panel', 'right')) ==# 'bottom'
+  let l:size = get(l:sizes, 0, get(g:, 'tp_panel_size', l:bottom ? 12 : 64))
   execute 'botright ' . l:size . (l:bottom ? 'new' : 'vnew')
   setlocal buftype=nofile bufhidden=wipe noswapfile nobuflisted
   setlocal nonumber norelativenumber nomodifiable winfixwidth winfixheight

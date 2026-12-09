@@ -16,7 +16,8 @@ Read `README.md`, then `INDEX.md` (file map) and `DESIGN.md`
 
 - Only `tinyproof/kernel.py` constructs a `Theorem`. Nothing outside
   the kernel builds or alters theorems; new rules go in the kernel,
-  conveniences (derived rules, tactics) call it.
+  conveniences (derived rules, tactics) call it. A new rule records
+  its `Derivation`, which trees are drawn from.
 - Kernel names are `path:name`; source names are qualified by module.
 - Diagnostics are `file:line:col: message` on stderr; exit 0 / 1 / 2
   as in `man/tp.1`.

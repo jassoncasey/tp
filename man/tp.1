@@ -8,7 +8,7 @@
 .Nm
 .Op Fl h
 .Op Fl \-name Ar path
-.Op Fl \-at Ar line
+.Op Fl \-at Ar line | Fl \-tree Ar name
 .Op Ar
 .Sh DESCRIPTION
 .Nm
@@ -38,14 +38,27 @@ Instead of the usual report, print the state at
 .Ar line
 of the one
 .Ar file :
-the open theorem with its checked steps and their errors, every
+the open theorem with the proof built so far and its errors, every
 error in the file, the facts in scope with their status
 .Pq axiom , proved , open ,
 and the imported modules.
 The state is the one after the last statement that starts on or
 before
 .Ar line .
+The proof so far is drawn as trees, as for
+.Fl \-tree ,
+one for each step that no later step uses yet.
 Nothing is written to standard error; the exit status is as usual.
+.It Fl \-tree Ar name
+Instead of the usual report, print the derivation of the axiom or
+theorem
+.Ar name
+in the one
+.Ar file
+as a tree.
+Each row is an equation and the rule that gave it, with its step
+number; cited axioms and theorems are leaves.
+The tree is the kernel's own record of the derivation.
 .It Fl \-
 End of options.
 .El

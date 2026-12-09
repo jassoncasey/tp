@@ -1,14 +1,16 @@
 """View: the state at a line of a file, as text for an editor panel.
 
-The panel shows, most relevant first, the open theorem with its
-checked steps, every error in the file, the facts in scope there,
-and the imported modules.
+The panel shows, most relevant first, the open theorem with the
+proof built so far (a tree per step no later step uses yet; one tree
+once the proof is done), every error in the file, the facts in scope
+there, and the imported modules.
 """
 
 from collections import Counter
 
 from .kernel import App, Eq, Var
 from .syntax import show_eq
+from .tree import forest, names
 
 
 def at(steps, line):
@@ -60,8 +62,7 @@ def _goal(st):
     g = st.goal
     if g is None:
         return ['goal', '  (none)']
-    steps = [f"  {k}. {show_eq(st.sig, th.concl)}"
-             for k, th in sorted(g.steps.items())]
+    steps = ['  ' + r for r in forest(st.sig, g.steps, names(st.env))]
     errs = [f"  error {d.line}:{d.col}: {d.msg}" for d in st.diags
             if d.file == st.path and d.line >= g.line]
     note = ['  (later steps are not checked)'] * g.failed

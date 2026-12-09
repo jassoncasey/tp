@@ -63,6 +63,14 @@ expect 2 "--at without a number" -- "$tp" --at x theories/monoid.tp
 expect 2 "--at with two files" -- "$tp" --at 3 theories/monoid.tp tests/a.tp
 expect 2 "--at without a value" -- "$tp" --at
 
+# Derivation trees: one theorem with --tree, the proof so far in --at.
+"$tp" --tree left_0 theories/abelian.tp | sed -n 4p \
+    | grep -q '^+-- x + 0 = x  *2\. axiom right_0$' || fail "--tree"
+"$tp" --at 15 theories/abelian.tp | grep -q '^  x + 0 = x  *2\. axiom' \
+    || fail "--at shows the proof so far as trees"
+expect 2 "--tree of a missing name" -- "$tp" --tree no theories/abelian.tp
+expect 2 "--at with --tree" -- "$tp" --at 3 --tree t theories/abelian.tp
+
 # Deep terms are reported, not raised; imports read only .tp files,
 # so a link named .tp cannot echo another file into messages.
 tmp=$(mktemp -d)

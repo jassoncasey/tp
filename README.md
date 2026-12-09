@@ -10,7 +10,8 @@ that shows the state of a proof as you write it.
 
 ```
 ./tp FILE...            check files; no FILE or - reads stdin
-./tp --at LINE FILE     state at LINE: goal, steps, errors, scope
+./tp --at LINE FILE     state at LINE: goal, proof so far, errors
+./tp --tree NAME FILE   derivation of theorem NAME as a tree
 ./tp --name PATH -      check stdin as the file PATH (for editors)
 ./tp -h                 usage
 man ./man/tp.1          manual
@@ -45,18 +46,52 @@ t.tp:6: proved t
 
 ## Editor
 
-`editor/vim` is a Vim and Neovim package for `.tp` files:
+`editor/vim` is a Vim and Neovim package for `.tp` files. Each
+citation is highlighted like its definition: axioms `tpAxiomName`,
+theorems `tpTheoremName`, conjectures `tpConjectureName`.
 
-- Highlighting. Each citation is colored like its definition: axioms
-  `tpAxiomName`, theorems `tpTheoremName`, conjectures
-  `tpConjectureName`.
-- `:TpPanel` toggles a split showing the state at the cursor as you
-  type: the open theorem and its steps, errors, facts in scope,
-  imports. Errors also go to the location list (`:lnext`, `:lopen`).
-  The panel runs `tp --at LINE`, which works from any editor.
-- `g:tp_panel` is `'right'` (default) or `'bottom'`;
-  `g:tp_panel_size` is its width or height. In Neovim,
-  `vim.g.tp_panel = 'bottom'`.
+### The state panel
+
+`:TpPanel` in a `.tp` buffer opens a split that follows the cursor
+and your edits, unsaved ones included. It shows:
+
+- `goal`: the theorem being proved and the proof built so far, as
+  trees. Each step is a node labeled with its number and rule; cited
+  axioms and theorems are leaves. Steps no later step uses yet are
+  separate trees; when the proof is done they join into one.
+- `errors`: every error in the file, also in the location list
+  (`:lnext`, `:lopen`).
+- `in scope`: axioms, proved theorems, and open conjectures above
+  the cursor; `imported`: modules by alias.
+
+For example, with the cursor on step 2 of `left_0` in
+`theories/abelian.tp`:
+
+```
+goal left_0 (x): 0 + x = x
+  0 + x = x + 0      1. subst [x := 0, y := x]
+  +-- x + y = y + x  axiom comm
+  x + 0 = x          2. axiom right_0
+```
+
+Commands and settings:
+
+```
+:TpPanel                toggle the panel
+:TpPanel bottom         open it below (or move it there)
+:TpPanel right 80       open it to the right, 80 columns wide
+:resize 25              resize it from inside it (bottom)
+:vertical resize 80     resize it from inside it (right)
+```
+
+`CTRL-W +`, `CTRL-W -`, `CTRL-W <`, `CTRL-W >`, and the mouse also
+resize it. Defaults go in your `vimrc` (`let g:tp_panel = 'bottom'`)
+or `init.lua` (`vim.g.tp_panel = 'bottom'`): `g:tp_panel` is
+`'right'` (default) or `'bottom'`, and `g:tp_panel_size` is the
+width or height (64 or 12). The panel runs `tp --at LINE`, so any
+editor can show the same view.
+
+### Install
 
 Link the package into a package directory:
 

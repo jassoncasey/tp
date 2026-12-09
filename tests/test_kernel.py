@@ -49,6 +49,17 @@ class Kernel(unittest.TestCase):
         th = kernel.cong('mul', (a, b))
         self.assertEqual(th.concl, Eq(mul(X, Y), mul(E, Y)))
 
+    def test_derivation_is_recorded(self):
+        a = kernel.axiom(Eq(X, E))
+        th = kernel.trans(kernel.symm(a), a)
+        self.assertEqual(th.by.rule, 'trans')
+        self.assertIs(th.by.premises[1], a)
+        self.assertEqual(th.by.premises[0].by.premises, (a,))
+
+    def test_derivation_not_compared(self):
+        self.assertEqual(kernel.refl(X), kernel.subst(kernel.refl(Y),
+                                                      {'y': X}))
+
     def test_subst_is_simultaneous(self):
         th = kernel.subst(kernel.axiom(Eq(mul(X, Y), X)), {'x': Y, 'y': X})
         self.assertEqual(th.concl, Eq(mul(Y, X), Y))

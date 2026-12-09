@@ -7,6 +7,7 @@ tinyproof/
 +-- syntax.py             lexer, statement grouping, parser, printer
 +-- check.py              statements -> kernel calls; modules; trace
 +-- view.py               the state at a line, as text (tp --at)
++-- tree.py               derivations as ASCII trees (tp --tree)
 man/tp.1                  manual (mdoc)
 editor/vim/               Vim and Neovim package
 +-- ftdetect/, syntax/    .tp detection and highlighting
