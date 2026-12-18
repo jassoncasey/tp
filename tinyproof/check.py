@@ -69,6 +69,7 @@ class Goal:
     eq: Eq
     line: int
     steps: dict = field(default_factory=dict)   # number -> Theorem
+    used: frozenset = frozenset()               # steps a later step cites
     started: bool = False
     failed: bool = False
 
@@ -427,7 +428,12 @@ def _step(st, n, step):
     th = _check_step(st.sig, st.env, g, step)
     if isinstance(th, str):
         return _fail(st, step.line, step.col, f"step {step.num}: {th}")
-    return replace(st, goal=replace(g, steps={**g.steps, step.num: th}))
+    return replace(st, goal=_extend(g, step, th))
+
+
+def _extend(g, step, th):
+    cited = {r for r in step.refs if isinstance(r, int)}
+    return replace(g, steps={**g.steps, step.num: th}, used=g.used | cited)
 
 
 def _qed(st, n, _):

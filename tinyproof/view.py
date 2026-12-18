@@ -51,7 +51,7 @@ def _goal(st):
     g = st.goal
     if g is None:
         return ['goal', '  (none)']
-    steps = ['  ' + r for r in forest(st.sig, g.steps, names(st.env))]
+    steps = ['  ' + r for r in forest(st.sig, g.steps, g.used, names(st.env))]
     errs = [f"  error {d.line}:{d.col}: {d.msg}" for d in st.diags
             if d.file == st.path and d.line >= g.line]
     note = ['  (later steps are not checked)'] * g.failed

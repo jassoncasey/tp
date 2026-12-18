@@ -7,8 +7,9 @@ Read `README.md`, then `INDEX.md` (file map) and `DESIGN.md`
 
 - Minimalism: the smallest design and the fewest words that do the
   job. No speculative features.
-- Functional: immutable data (frozen dataclasses, tuples), pure
-  functions, errors as values. Side effects only in `tp`.
+- Functional: immutable data (frozen dataclasses, tuples; a dict
+  is never mutated, an update builds a new one), pure functions,
+  errors as values. Side effects only in `tp`.
 - Python 3.10+, stdlib only. Function bodies <= 10 lines, lines
   <= 80 columns; the style hook checks every edit. Dispatch
   (`match`/`case`) and data literals are exempt from the body limit.

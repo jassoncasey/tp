@@ -91,6 +91,11 @@ or
 and a quoted symbol.
 Operators are syntax for the function; prefix operators bind
 tighter than infix ones.
+Two infix operators of one precedence need parentheses unless both
+are
+.Ic infixl
+or both
+.Ic infixr .
 .It Ic axiom Ar name Oo Po Ar var ... Pc Oc : Ar lhs No = Ar rhs
 Admit an equation without proof.
 The parenthesized names are its variables, universally quantified

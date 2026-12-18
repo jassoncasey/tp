@@ -1,0 +1,5 @@
+# expect: 2 5
+fun add/2 infixl 50 "+"
+fun pow/2 infixr 50 "^"
+const c
+axiom a: c ^ c + c = c

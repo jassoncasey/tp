@@ -83,6 +83,8 @@ expect 2 "--at with --tree" -- "$tp" --at 3 --tree t theories/abelian.tp
 cite='const c\naxiom a: c = c\ntheorem t: c = c\nproof\n  1. c = c  by a\n'
 printf "$cite"'  2. c = c  by a\n' | "$tp" --at 6 - \
     | grep -q '^  c = c  1\. axiom a$' || fail "a fact cited twice: step 1"
+printf "$cite"'  2. c = c  by a\n  3. c = c  by symm 2\n' | "$tp" --at 7 - \
+    | grep -q '^  c = c  *1\. axiom a$' || fail "an unused step stays a root"
 printf "$cite"'qed\ntheorem u: c = c\nproof\n  1. c = c  by a\nqed\n' \
     | "$tp" --at 9 - | grep -q '^  c = c  1\. axiom a$' \
     || fail "a restated axiom keeps its first name"

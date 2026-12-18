@@ -42,12 +42,12 @@ def draw(sig, th, facts, steps=None, expand=True) -> list:
     return _align(_node(c, th, '', '', frozenset(), expand)[0])
 
 
-def forest(sig, steps, facts) -> list:
+def forest(sig, steps, used, facts) -> list:
     """Rows for a proof in progress: one tree per step that no later
-    step uses yet. steps maps step number -> theorem."""
-    used = {id(p) for th in steps.values() for p in th.by.premises}
+    step uses yet. steps maps step number -> theorem; used holds the
+    numbers later steps cite."""
     c = _Ctx(sig, facts, numbers(steps))
-    roots = [kt for kt in sorted(steps.items()) if id(kt[1]) not in used]
+    roots = [kt for kt in sorted(steps.items()) if kt[0] not in used]
     return _align(reduce(lambda acc, kt: _root(c, acc, kt), roots,
                          ((), frozenset()))[0])
 

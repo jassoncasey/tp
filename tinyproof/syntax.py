@@ -278,10 +278,11 @@ _int = _map(_tok('int', what='number'), lambda t: int(t.text))
 
 # -- terms ------------------------------------------------------------
 
-def term(sig, min_prec=0):
+def term(sig, min_prec=0, outer=None):
+    """outer is the operator whose right operand this term is."""
     return lambda toks, i: _bind(
         _atom(sig)(toks, i),
-        lambda t, j: _infix(sig, min_prec, t, toks, j))
+        lambda t, j: _infix(sig, min_prec, t, toks, j, outer))
 
 
 def equation(sig):
@@ -348,25 +349,38 @@ def _infix_op(sig, toks, i):
         t.line, t.col, f"undeclared infix operator {t.text!r}")
 
 
-def _infix(sig, min_prec, lhs, toks, i):
+def _infix(sig, min_prec, lhs, toks, i, outer):
     op = _infix_op(sig, toks, i)
-    match op:
-        case Err():
-            return op
-        case (kernel, prec, assoc) if prec >= min_prec:
-            rhs = term(sig, prec + (assoc != 'infixr'))(toks, i + 1)
-            return _bind(rhs, lambda r, j: _infix_more(
-                sig, min_prec, App(kernel, (lhs, r)), op, toks, j))
-        case _:
-            return lhs, i
+    if isinstance(op, Err):
+        return op
+    if op is None or op[1] < min_prec:
+        return lhs, i
+    return _unchained(outer, op, toks, i) or _operate(
+        sig, min_prec, lhs, op, toks, i, outer)
 
 
-def _infix_more(sig, min_prec, t, op, toks, j):
+def _operate(sig, min_prec, lhs, op, toks, i, outer):
+    kernel, prec, assoc = op
+    rhs = term(sig, prec + (assoc != 'infixr'), op)(toks, i + 1)
+    return _bind(rhs, lambda r, j: _infix_more(
+        sig, min_prec, App(kernel, (lhs, r)), op, toks, j, outer))
+
+
+def _infix_more(sig, min_prec, t, op, toks, j, outer):
     nxt = _infix_op(sig, toks, j)
-    if op[2] == 'infix' and isinstance(nxt, tuple) and nxt[1] == op[1]:
-        return _err(toks, j,
-                    f"{toks[j].text!r} is non-associative; add parentheses")
-    return _infix(sig, min_prec, t, toks, j)
+    bad = isinstance(nxt, tuple) and _unchained(op, nxt, toks, j)
+    return bad or _infix(sig, min_prec, t, toks, j, outer)
+
+
+def _unchained(a, b, toks, i):
+    """An Err if operator b, at i, cannot follow a without
+    parentheses: they share a precedence and a is non-associative or
+    associates the other way."""
+    if a is None or a[1] != b[1] or a[2] == b[2] != 'infix':
+        return None
+    why = ("the operator before is non-associative" if a[2] == 'infix'
+           else "operators of one precedence associate differently")
+    return _err(toks, i, why + "; add parentheses")
 
 
 # -- statements -------------------------------------------------------
