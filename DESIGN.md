@@ -50,6 +50,30 @@ tinyproof/
 - Kernel names carry the declaring module's path (`path:name`), so
   symbols from different modules never collide.
 
+## Scale and depth
+
+From measuring the Lean corpora published by OpenAI and Anthropic
+(`notes/proof-corpora-2026-12.md`):
+
+- Depth is of three kinds. Term nesting is shallow (median bracket
+  depth 2, maxima 20 to 55). Single proofs are short (median 3 to
+  15 lines). Depth lives in the citation graph: one proof of
+  Fermat's Last Theorem is 118 theorems deep.
+- Those corpora scale by many small lemmas. tp has that shape: a
+  cited theorem is a leaf, and the checker folds statements, so
+  citation depth and proof length do not recurse. Only term nesting
+  (parser, `substitute`, printer; about 900 applications) and
+  `--tree` recurse.
+- `have`, `rw`, and `exact` lead in every corpus; heavy automation
+  is a few percent. A numbered step is a `have`. One `rw` is several
+  steps (`subst`, `cong`, `trans`), so the first pressure on a
+  program driving tp is assessed to be steps per rewrite, which
+  tactics (milestone 7) address, not nesting depth.
+- If term depth becomes a limit, the options are, cheapest first:
+  state intermediate lemmas; raise Python's recursion limit in
+  `tp`; replace recursion over terms with explicit stacks; share
+  subterms. None is planned.
+
 ## Milestones
 
 1. Equational logic: constants, variables, functions; refl, symm,

@@ -42,3 +42,5 @@ Read `README.md`, then `INDEX.md` (file map) and `DESIGN.md`
   `editor/vim/syntax/tp.vim` (keywords, rules), and `INDEX.md` when
   files move.
 - Library additions go in `theories/`; every worked proof must check.
+- Proof corpora for comparison are in `data/external/`
+  (`scripts/fetch-corpora`); findings are in `notes/`.

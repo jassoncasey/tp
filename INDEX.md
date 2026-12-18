@@ -30,6 +30,12 @@ theories/                 library: worked theorems + conjectures
     |                     worked: proves the conjecture in eq14_eq29.tp
     +-- eqA_eqB.tp        conjecture: Equation A implies Equation B
 scripts/fetch-etp         fetches data/etp at a pinned ETP commit
+scripts/fetch-corpora     clones or updates data/external
+notes/                    dated findings; DESIGN.md has the conclusions
++-- proof-corpora-2026-12.md
+|                         depth, size, and tactics in Lean corpora
+data/external/            proof corpora from OpenAI and Anthropic,
+                          not in git: ORG/REPO, shallow clones
 data/etp/                 ETP data, not in git (see SOURCE)
 +-- equations.txt         the 4694 laws; line N is Equation N
 +-- 2024-11-10-outcomes.json.zip

@@ -1,0 +1,22 @@
+#!/bin/sh
+# Clone or update the proof corpora published by OpenAI and Anthropic
+# (shallow clones; about 6 GB). The list is in notes/.
+# usage: scripts/fetch-corpora [DIR]   (default: data/external)
+# Exit 0 on success, 1 if a clone or pull fails, 2 on usage error.
+
+set -u
+[ $# -le 1 ] || { echo "usage: scripts/fetch-corpora [DIR]" >&2; exit 2; }
+dir=${1:-"$(dirname "$0")/../data/external"}
+status=0
+
+for r in openai/math openai/ten-proofs openai/NavierStokesAndEuler \
+         openai/PrimeGaps186 openai/LongGapsBetweenPrimes openai/cdc-lean \
+         openai/lean-gym openai/miniF2F anthropics/formal-math \
+         anthropics/fermats-last-theorem; do
+    if [ -d "$dir/$r/.git" ]; then
+        git -C "$dir/$r" pull -q --ff-only
+    else
+        git clone -q --depth 1 "https://github.com/$r.git" "$dir/$r"
+    fi || { echo "fetch-corpora: cannot fetch $r" >&2; status=1; }
+done
+exit $status
