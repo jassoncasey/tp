@@ -6,7 +6,7 @@ import signal
 import sys
 
 from tinyproof.check import check, reason, status, trace
-from tinyproof.tree import draw, names
+from tinyproof.tree import draw, names, numbers
 from tinyproof.view import at, render
 
 USAGE = """\
@@ -45,10 +45,14 @@ def _bad(opts, files):
     one = [o for o in ('--at', '--tree') if o in opts]
     if len(one) > 1:
         return "--at and --tree cannot be combined"
-    if '--at' in opts and not opts['--at'].isdigit() \
-            or opts.get('--at') == '0':
+    if '--at' in opts and not _is_line(opts['--at']):
         return f"--at needs a line number, not {opts['--at']!r}"
     return f"{one[0]} takes one FILE" if one and len(files) > 1 else None
+
+
+def _is_line(s):
+    """ASCII digits only: str.isdigit takes digits int rejects."""
+    return s.isascii() and s.isdigit() and int(s) > 0
 
 
 def _read(path):
@@ -98,8 +102,8 @@ def _tree(text, src, shown, name):
         return 2
     goals = [st.goal.steps for _, st in steps
              if st.goal and st.goal.name == name]
-    numbers = {id(t): k for k, t in (goals[-1] if goals else {}).items()}
-    print('\n'.join(draw(final.sig, th, names(final.env), numbers)))
+    steps = numbers(goals[-1] if goals else {})
+    print('\n'.join(draw(final.sig, th, names(final.env), steps)))
     return _diagnose(shown, final)
 
 

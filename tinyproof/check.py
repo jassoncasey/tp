@@ -23,7 +23,8 @@ from . import kernel
 from .kernel import App, Eq, Refusal
 from .syntax import (IDENT, KEYWORDS, RULES, Axiom, Claim, Conjecture,
                      Const, Err, Fun, Import, Proof, Qed, Signature, Step,
-                     parse, scope, show, show_eq, statements)
+                     parse, scope, show, show_eq, statements,
+                     variables)
 
 _RESERVED = KEYWORDS | RULES
 _PREMISES = {'refl': 0, 'symm': 1, 'trans': 2, 'subst': 1, 'cite': 1}
@@ -35,7 +36,7 @@ _APPLY = {
     'symm': lambda sig, step, ths: kernel.symm(*ths),
     'trans': lambda sig, step, ths: _refused(sig, kernel.trans(*ths)),
     'cong': lambda sig, step, ths: _cong(step.eq, ths),
-    'subst': lambda sig, step, ths: _subst(step.sigma, *ths),
+    'subst': lambda sig, step, ths: _subst(step, *ths),
     'cite': lambda sig, step, ths: ths[0],
 }
 
@@ -109,7 +110,12 @@ def trace(text: str, path: str = '-', load=None) -> tuple:
 
 
 def _start(path, load):
-    return State(path=path, load=load, stack=(os.path.normpath(path),))
+    return State(path=path, load=load or _no_load,
+                 stack=(os.path.normpath(path),))
+
+
+def _no_load(path):
+    return OSError("no loader for imports")
 
 
 def _check(text, st):
@@ -490,9 +496,12 @@ def _cong(eq, ths):
             return "cong needs a function application on the left"
 
 
-def _subst(sigma, th):
-    names = [x for x, _ in sigma]
+def _subst(step, th):
+    names = [x for x, _ in step.sigma]
     if len(set(names)) != len(names):
         return "a variable is substituted twice"
-    return kernel.subst(th, dict(sigma))
+    missing = [x for x in names if x not in variables(th.concl)]
+    if missing:
+        return f"{step.refs[0]} has no variable {missing[0]!r}"
+    return kernel.subst(th, dict(step.sigma))
 

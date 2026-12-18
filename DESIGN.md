@@ -37,6 +37,8 @@ tinyproof/
 - LCF-style kernel. A `Theorem` is made only by kernel rules.
   Proofs, and later tactics, call the kernel; every theorem, however
   many other theorems it builds on, is rooted in the kernel.
+  Python cannot enforce this: the kernel's key stops accidental
+  construction, but a copy (`dataclasses.replace`) carries the key.
 - A theorem is a sequent `hyps |- formula`; `hyps` is empty until
   hypotheses arrive.
 - Proof objects. Each theorem records its derivation (rule,

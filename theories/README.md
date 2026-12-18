@@ -84,8 +84,9 @@ header. `scripts/fetch-etp` fetches that data at a pinned commit.
 
 The tree above is mathematical, not a chain of imports. Each file
 declares its own operations and axioms, so each can be read and
-worked alone. The one import is `group_more.tp`, which imports
-`group.tp` as `g` to build on its theorems.
+worked alone. There are two imports: `group_more.tp` imports
+`group.tp` as `g` to build on its theorems, and
+`etp/eq14_eq29_proof.tp` imports the conjecture it proves.
 
 ```
 group_more.tp

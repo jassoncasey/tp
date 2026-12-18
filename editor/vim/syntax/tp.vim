@@ -38,6 +38,7 @@ highlight default link tpAxiomRef       tpAxiomName
 highlight default link tpTheoremName    Identifier
 highlight default link tpTheoremRef     tpTheoremName
 highlight default link tpConjectureName Todo
+highlight default link tpConjectureRef  tpConjectureName
 highlight default link tpProofTarget    tpConjectureName
 
 call tp#refs()

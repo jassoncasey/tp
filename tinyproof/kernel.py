@@ -9,6 +9,9 @@ A theorem is a sequent: hypotheses |- conclusion. Hypotheses are
 always empty in equational logic; the field is there for the
 connectives and rules to come.
 
+The key that marks a kernel-made Theorem guards against accident,
+not against deliberate Python: `dataclasses.replace` copies it.
+
 Each theorem also records its derivation: the rule that made it,
 its premises (theorems), and the rule's argument. Since only the
 kernel makes theorems, the derivation is the kernel's own record,

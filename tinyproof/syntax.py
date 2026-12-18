@@ -195,11 +195,12 @@ def _seq(*ps):
 
 
 def _many(p):
+    """A loop, not recursion: a long list is not deep nesting."""
     def run(toks, i):
-        r = p(toks, i)
-        if isinstance(r, Err):
-            return (), i
-        return _map(_many(p), lambda vs: (r[0],) + vs)(toks, r[1])
+        vs = ()
+        while not isinstance(r := p(toks, i), Err):
+            vs, i = vs + (r[0],), r[1]
+        return vs, i
     return run
 
 
@@ -511,6 +512,18 @@ def _sigma(sig):
 
 
 # -- printer ----------------------------------------------------------
+
+def variables(t) -> tuple:
+    """The variables of a term or equation, in order, each once."""
+    match t:
+        case Var(name):
+            return (name,)
+        case App(_, args):
+            return tuple(dict.fromkeys(v for a in args
+                                       for v in variables(a)))
+        case Eq(lhs, rhs):
+            return tuple(dict.fromkeys(variables(lhs) + variables(rhs)))
+
 
 def _name_of(sig, kernel):
     names = [n for n, (k, _) in sig.funs.items() if k == kernel]

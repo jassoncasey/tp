@@ -1,0 +1,2 @@
+# expect: 2 2
+fun neg/2 prefix "-"

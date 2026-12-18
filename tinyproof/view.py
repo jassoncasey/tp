@@ -8,8 +8,7 @@ there, and the imported modules.
 
 from collections import Counter
 
-from .kernel import App, Eq, Var
-from .syntax import show_eq
+from .syntax import show_eq, variables
 from .tree import forest, names
 
 
@@ -25,16 +24,6 @@ def render(st, final, name) -> str:
     return '\n\n'.join('\n'.join(s) for s in sections if s) + '\n'
 
 
-def _vars(t):
-    match t:
-        case Var(name):
-            return (name,)
-        case App(_, args):
-            return tuple(v for a in args for v in _vars(a))
-        case Eq(lhs, rhs):
-            return tuple(dict.fromkeys(_vars(lhs) + _vars(rhs)))
-
-
 def _statement(sig, name, eq, binders):
     head = f"{name} ({' '.join(binders)})" if binders else name
     return f"{head}: {show_eq(sig, eq)}"
@@ -45,7 +34,7 @@ def _scope(st):
     facts = [('proved' if n in proved else 'axiom', n, th.concl)
              for n, th in st.env.items() if '.' not in n]
     opened = [('open', n, eq) for _, n, eq in st.opened]
-    rows = [f"  {kind:<7}{_statement(st.sig, n, eq, _vars(eq))}"
+    rows = [f"  {kind:<7}{_statement(st.sig, n, eq, variables(eq))}"
             for kind, n, eq in facts + opened]
     return ['in scope'] + (rows or ['  (none)'])
 

@@ -1,0 +1,2 @@
+# expect: 2 2
+fun inv/1 infixl 70 "*"

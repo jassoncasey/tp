@@ -1,0 +1,6 @@
+# expect: 1 5
+const e
+theorem t (x): x = x
+proof
+  1. x = x  by cong
+qed

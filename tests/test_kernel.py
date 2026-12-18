@@ -1,8 +1,10 @@
 """Unit tests for the kernel and the term parser."""
 
+import dataclasses
 import unittest
 
 from tinyproof import kernel
+from tinyproof.check import check
 from tinyproof.kernel import App, Eq, KernelError, Refusal, Theorem, Var
 from tinyproof.syntax import Err, Signature, parse, show, tokenize
 
@@ -28,6 +30,11 @@ class Kernel(unittest.TestCase):
     def test_theorem_only_from_kernel(self):
         with self.assertRaises(KernelError):
             Theorem(frozenset(), Eq(X, Y))
+
+    def test_key_guards_against_accident_only(self):
+        # Known limit (DESIGN.md): a copy carries the key with it.
+        forged = dataclasses.replace(kernel.refl(X), concl=Eq(X, Y))
+        self.assertEqual(forged.concl, Eq(X, Y))
 
     def test_refl(self):
         self.assertEqual(kernel.refl(X).concl, Eq(X, X))
@@ -87,6 +94,12 @@ class Parser(unittest.TestCase):
     def test_error_column(self):
         self.assertEqual(parse_line(SIG, 'axiom a (x y): x + y = x'),
                          Err(1, 18, "undeclared infix operator '+'"))
+
+
+class Check(unittest.TestCase):
+    def test_import_without_loader_is_reported(self):
+        msgs = [d.msg for d in check('import "m.tp"').diags]
+        self.assertEqual(msgs[0], 'm.tp: no loader for imports')
 
 
 if __name__ == '__main__':

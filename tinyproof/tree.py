@@ -5,7 +5,7 @@ and theorems in scope) are leaves. A step used twice is drawn once;
 later uses point back to it.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import reduce
 
 from .kernel import App
@@ -20,9 +20,18 @@ class _Ctx:
 
 
 def names(env) -> dict:
-    """The facts in env, for draw: id(theorem) -> (kind, name)."""
+    """The facts in env, for draw: id(theorem) -> (kind, name). A
+    theorem that only cites a fact is that fact's own object; the
+    first name it was given wins."""
     return {id(th): ('axiom' if th.by.rule == 'axiom' else 'theorem', n)
-            for n, th in env.items()}
+            for n, th in reversed(env.items())}
+
+
+def numbers(steps) -> dict:
+    """id(theorem) -> step number, for draw; steps maps step number
+    -> theorem. A step that only cites another shares its object;
+    the earliest number wins."""
+    return {id(th): k for k, th in sorted(steps.items(), reverse=True)}
 
 
 def draw(sig, th, facts, steps=None, expand=True) -> list:
@@ -37,16 +46,18 @@ def forest(sig, steps, facts) -> list:
     """Rows for a proof in progress: one tree per step that no later
     step uses yet. steps maps step number -> theorem."""
     used = {id(p) for th in steps.values() for p in th.by.premises}
-    numbers = {id(th): k for k, th in steps.items()}
-    c = _Ctx(sig, facts, numbers)
-    roots = [th for _, th in sorted(steps.items()) if id(th) not in used]
-    return _align(reduce(lambda acc, th: _root(c, acc, th), roots,
+    c = _Ctx(sig, facts, numbers(steps))
+    roots = [kt for kt in sorted(steps.items()) if id(kt[1]) not in used]
+    return _align(reduce(lambda acc, kt: _root(c, acc, kt), roots,
                          ((), frozenset()))[0])
 
 
-def _root(c, acc, th):
+def _root(c, acc, kt):
+    """A root carries its own step number, whatever it shares."""
     rows, seen = acc
-    more, seen = _node(c, th, '', '', seen, False)
+    k, th = kt
+    own = replace(c, steps={**c.steps, id(th): k})
+    more, seen = _node(own, th, '', '', seen, False)
     return rows + more, seen
 
 

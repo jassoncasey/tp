@@ -1,0 +1,8 @@
+# expect: 1 7
+fun mul/2 infixl 70 "*"
+const e
+axiom left_id (x): e * x = x
+theorem t: e * e = e
+proof
+  1. e * e = e  by left_id[x := e, x := e]
+qed

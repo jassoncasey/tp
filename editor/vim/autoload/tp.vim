@@ -86,11 +86,11 @@ function! s:show(buf, lines) abort
   call setbufvar(a:buf, '&modifiable', 0)
 endfunction
 
-" Citations: each axiom and theorem name, in this buffer and, with
+" Citations: each axiom, theorem, and conjecture name, in this buffer and, with
 " its module's prefix, in the modules it imports, is highlighted
 " like its definition. tp#refs rescans when the buffer changes.
 
-let s:def = '^\(axiom\|theorem\)\s\+\(\h\w*''*\)'
+let s:def = '^\(axiom\|theorem\|conjecture\)\s\+\(\h\w*''*\)'
 let s:import = '^import\s\+"\([^"]*\)"\%(\s\+as\s\+\(\h\w*\)\)\='
 
 function! tp#refs() abort
@@ -100,13 +100,15 @@ function! tp#refs() abort
           \ l:alias . '.')
     call extend(l:names.axiom, l:more.axiom)
     call extend(l:names.theorem, l:more.theorem)
+    call extend(l:names.conjecture, l:more.conjecture)
   endfor
   call s:keywords('tpAxiomRef', l:names.axiom)
   call s:keywords('tpTheoremRef', l:names.theorem)
+  call s:keywords('tpConjectureRef', l:names.conjecture)
 endfunction
 
 function! s:defs(lines, prefix) abort
-  let l:names = {'axiom': [], 'theorem': []}
+  let l:names = {'axiom': [], 'theorem': [], 'conjecture': []}
   for l:m in map(copy(a:lines), 'matchlist(v:val, s:def)')
     if !empty(l:m)
       call add(l:names[l:m[1]], a:prefix . l:m[2])

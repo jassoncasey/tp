@@ -1,0 +1,5 @@
+# expect: 1 5
+const e
+theorem t: e = e
+proof
+qed

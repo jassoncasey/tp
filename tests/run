@@ -68,6 +68,7 @@ expect 0 "--name resolves imports" -- \
 expect 2 "--at without a number" -- "$tp" --at x theories/monoid.tp
 expect 2 "--at with two files" -- "$tp" --at 3 theories/monoid.tp tests/a.tp
 expect 2 "--at without a value" -- "$tp" --at
+expect 2 "--at with a non-ASCII digit" -- "$tp" --at ² theories/monoid.tp
 
 # Derivation trees: one theorem with --tree, the proof so far in --at.
 "$tp" --tree left_0 theories/abelian.tp | sed -n 4p \
@@ -77,6 +78,15 @@ expect 2 "--at without a value" -- "$tp" --at
 expect 2 "--tree of a missing name" -- "$tp" --tree no theories/abelian.tp
 expect 2 "--at with --tree" -- "$tp" --at 3 --tree t theories/abelian.tp
 
+# A cited fact is one object under several steps and names: each step
+# keeps its number, and the fact keeps its first name.
+cite='const c\naxiom a: c = c\ntheorem t: c = c\nproof\n  1. c = c  by a\n'
+printf "$cite"'  2. c = c  by a\n' | "$tp" --at 6 - \
+    | grep -q '^  c = c  1\. axiom a$' || fail "a fact cited twice: step 1"
+printf "$cite"'qed\ntheorem u: c = c\nproof\n  1. c = c  by a\nqed\n' \
+    | "$tp" --at 9 - | grep -q '^  c = c  1\. axiom a$' \
+    || fail "a restated axiom keeps its first name"
+
 # Deep terms are reported, not raised; imports read only .tp files,
 # so a link named .tp cannot echo another file into messages.
 tmp=$(mktemp -d)
@@ -85,6 +95,8 @@ python3 -c 'print("fun f/1\nconst c\naxiom a: " + "f(" * 900 + "c"
 "$tp" "$tmp/deep.tp" 2>&1 | grep -q ':3:1: statement nested too deeply$' \
     || fail "deep term: no diagnostic"
 expect 2 "deep term" -- "$tp" "$tmp/deep.tp"
+python3 -c 'print("const", *(f"c{i}" for i in range(3000)))' > "$tmp/long.tp"
+expect 0 "a long list is not deep" -- "$tp" "$tmp/long.tp"
 ln -s "$PWD/README.md" "$tmp/readme.tp"
 printf 'import "readme.tp"\n' > "$tmp/link.tp"
 expect 2 "import through a link" -- "$tp" "$tmp/link.tp"
